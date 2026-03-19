@@ -1,0 +1,261 @@
+================================================================================
+ML ENGINEER — WEEK 1 DELIVERABLES MANIFEST
+================================================================================
+
+PROJECT: Diabetic AI Floor
+ROLE: ML Engineer  
+WEEK: 1 (March 18–22, 2026)
+STATUS: ✅ COMPLETE — ALL ITEMS DELIVERED & REVIEWED
+
+SUBMISSION HISTORY:
+  1. INBOX-TASK-ML-001-WEEK1.md (March 18) → REVIEW-TASK-ML-001-WEEK1-2026-03-22.md (PASS)
+  2. INBOX-ML-ENG-WEEK1-v2.md (March 19) → REVIEW-ML-ENG-WEEK1-v2-REVIEWER.md (PASS)
+
+================================================================================
+CORE DELIVERABLES (8 Items)
+================================================================================
+
+1. WEEK_1_PLAN.md (38 KB) — PRIMARY PLANNING DOCUMENT
+   ├─ Algorithm Design (Spike Detection)
+   ├─ Pattern Recognition (4 categories)
+   ├─ Validation Framework
+   ├─ Data Pipeline Architecture
+   ├─ Model Registry & Reproducibility
+   ├─ Phase 1 Scope Lock
+   ├─ Training Data Strategy
+   ├─ Key Dependencies & Blockers
+   ├─ Uncertainties & Open Questions
+   ├─ Week 1 Deliverables Checklist
+   └─ Appendices (pseudocode, schema, references)
+
+2. SPIKE_DETECTION.md (existing) — ALGORITHM SPECIFICATION
+   ├─ Rate-of-Change (ROC) detection algorithm
+   ├─ Confidence scoring pseudocode
+   ├─ Parameter recommendations
+   ├─ Validation strategy
+   └─ Edge case testing guide
+
+3. SHARED-API-CONTRACT.md (existing, v1.0.0) — API SPECIFICATION
+   ├─ Backend ↔ ML microservice interface
+   ├─ 8 API endpoints (glucose ingest, spike detect, insulin, meal, activity, insights)
+   ├─ Authentication (service JWT)
+   ├─ Error handling & fallback strategy
+   ├─ Rate limits & SLAs
+   ├─ Data flow diagram
+   └─ Co-signed by MVP Engineer + ML Engineer
+
+================================================================================
+CLARIFICATIONS & SUPPORT DOCS (4 Items)
+================================================================================
+
+4. CONFIDENCE_SCORE_FORMULA.md (13 KB) — MATHEMATICAL SPECIFICATION
+   ├─ 3-component weighted model
+   │   ├─ Rise Magnitude Score (40%): rise_mg_dL / 150.0
+   │   ├─ Sustained Elevation Score (30%): % readings above baseline
+   │   └─ Peak Clarity Score (30%): 1 - (peak_variance / 200)
+   ├─ Final confidence = 0.40×rise + 0.30×sustained + 0.30×clarity
+   ├─ Threshold rules (display ≥0.60, causal ≥0.80, high badge ≥0.85)
+   ├─ 4 worked examples (clear spike, artifact, dawn effect, extreme)
+   ├─ Full pseudocode for MVP Engineer
+   ├─ API response JSON format
+   ├─ Tuning parameters (Phase 1 defaults + ranges)
+   └─ Implementation notes
+
+5. SEB_SPIKE_LABELING_GUIDE.md (7 KB) — GROUND TRUTH VALIDATION
+   ├─ Operational "spike" definition
+   │   ├─ Rapid onset (≥15 mg/dL in 15 min)
+   │   ├─ Magnitude (≥150 mg/dL)
+   │   └─ Duration (≥20 min sustained)
+   ├─ Labeling task (200 random 30-min windows)
+   ├─ Decision checklist (3 yes/no questions)
+   ├─ 4 realistic examples from Seb's CGM patterns
+   │   ├─ Clear spike start ✅
+   │   ├─ Normal variation ❌
+   │   ├─ Gradual climb (borderline)
+   │   └─ Post-recovery (not spike)
+   ├─ Edge cases (sensor errors, dawn effect, dropout)
+   ├─ Timeline (Wed 20 send → Fri 22 deadline → Mon 25 debrief)
+   ├─ FAQ & contact info
+   └─ Honest labeling principle
+
+6. WEEK1_CLARIFICATIONS.md (11 KB) — CONSOLIDATION DOCUMENT
+   ├─ Executive summary of 4 clarifications
+   ├─ Clarification 1: Confidence score formula (detailed)
+   ├─ Clarification 2: Spike labeling guide (process + timeline)
+   ├─ Clarification 3: A/B Testing → Canary Deployment
+   │   ├─ Justification (5-pilot cohort too small for A/B)
+   │   ├─ Rollout pipeline (1 user → 25% → 100% over 7 days)
+   │   ├─ Metrics (FPR +10% threshold, FNR +5%)
+   │   └─ Decision rules
+   ├─ Clarification 4: Pattern Display Threshold
+   │   ├─ Food correlations (r ≥0.60, d ≥0.50)
+   │   ├─ Activity (d ≥0.50)
+   │   ├─ Sleep (r ≥0.40)
+   │   ├─ Time-of-day (p <0.05)
+   │   └─ Tiered display (strong/emerging/none)
+   ├─ Data volume risk scenarios (best/normal/worst)
+   ├─ Phase 1 data volume mitigation
+   ├─ Next steps by role (CEO, Seb, MVP Eng, UX Lead, ML Eng)
+   ├─ Risk tracking
+   └─ Approval checklist
+
+7. WEEK1_COMPLETION_SUMMARY.md (10 KB) — HANDOFF DOCUMENT
+   ├─ Executive summary (Week 1 complete, ready for Week 2)
+   ├─ All deliverables completed
+   ├─ Key decisions locked (algorithm, scoring, patterns, deployment)
+   ├─ Critical dependencies tracking
+   ├─ Week 1 → Week 2 handoff plan
+   ├─ Phase 1 scope confirmation
+   ├─ Risk assessment
+   ├─ Quality metrics
+   ├─ Cross-team coordination status
+   ├─ Knowledge transfer guide
+   └─ CEO action items before Week 2
+
+8. WEEK1_DELIVERABLES_MANIFEST.txt (this file) — INVENTORY
+   └─ Complete listing of all deliverables
+
+================================================================================
+REVIEW SUBMISSIONS & VERDICTS
+================================================================================
+
+SUBMISSION 1 (March 18):
+  File: INBOX-TASK-ML-001-WEEK1.md
+  Review: REVIEW-TASK-ML-001-WEEK1-2026-03-22.md
+  Verdict: ✅ PASS
+  Items Reviewed: WEEK_1_PLAN (all 8 sections + protocol adherence)
+  Findings: High confidence; algorithm justified; phase 1 locked; cross-team clear
+  Clarifications Requested: 4 items for v2 (confidence formula, labeling, A/B testing, pattern thresholds)
+
+SUBMISSION 2 (March 19):
+  File: INBOX-ML-ENG-WEEK1-v2.md
+  Review: REVIEW-ML-ENG-WEEK1-v2-REVIEWER.md
+  Verdict: ✅ PASS
+  Items Reviewed: CONFIDENCE_SCORE_FORMULA, SEB_SPIKE_LABELING_GUIDE, WEEK1_CLARIFICATIONS
+  Findings: All 4 clarifications adequate; formulas correct & implementable; thresholds reasonable
+  Status: Ready for Week 2 implementation; soft dependencies manageable
+
+================================================================================
+DEPENDENCY TRACKING
+================================================================================
+
+HARD BLOCKERS (Must resolve for Week 2 start):
+  [ ] Seb labeling completion (200 windows by Fri 22) — CEO confirms, ML Eng sends CSV
+  [ ] MVP Eng API schema finalization (by Mon 25) — Coordinate with ML Eng
+
+SOFT BLOCKERS (Medium priority):
+  [ ] Pilot user recruitment outcome (by Fri 25) — Data volume impacts pattern confidence
+  [ ] Dexcom sandbox access (by Mon 25) — Plan B: Seb's CSV export Week 1–2
+
+OPTIONAL (Low priority):
+  [ ] Synthetic data generator approval (by Wed 19) — 3–5 hour investment; can defer
+
+================================================================================
+PHASE 1 SCOPE LOCK
+================================================================================
+
+IN SCOPE (MVP, Week 8 shipping):
+  ✅ Spike detection (ROC-based, F1 >0.80)
+  ✅ Pattern recognition (food, activity, sleep, time-of-day)
+  ✅ Validation framework (walk-forward CV, precision/recall/F1)
+  ✅ Data pipeline (7-layer end-to-end)
+  ✅ Model registry (versioning, metadata, re-training)
+
+OUT OF SCOPE (Phase 2+):
+  ❌ LSTM / Prophet predictive models
+  ❌ Reinforcement learning (regime optimization)
+  ❌ Cohort analytics (requires 50+ users)
+
+HARD STOP RULE: Any Phase 2 feature = immediate escalation to founder
+
+================================================================================
+NEXT STEPS (WEEK 2 KICKOFF: MON 25 MARCH)
+================================================================================
+
+IMMEDIATE (By Wed 19 EOD):
+  [ ] CEO: Confirm Seb labeling commitment
+  [ ] CEO: Approve synthetic data investment (yes/no) or defer
+  [ ] CEO: Clarify pattern display format preference
+  [ ] ML Eng: Generate 200-window labeling CSV
+  [ ] ML Eng: Begin ROC detector validation (target F1 >0.75)
+  [ ] MVP Eng: Review confidence formula for integration
+  [ ] MVP Eng: Finalize API schema with ML Eng
+
+WEEK 2 STANDUP (Mon 25, 10:00 GMT):
+  1. Seb labeling debrief (precision/recall/F1 results)
+  2. Pilot recruitment update
+  3. API schema finalization
+  4. Dexcom sandbox confirmation
+  5. Synthetic data decision (proceed or defer?)
+
+WEEK 2 IMPLEMENTATION:
+  [ ] ML Eng: Spike detector code + pattern recognition
+  [ ] MVP Eng: Backend API scaffolding + confidence integration
+  [ ] UX Lead: Insights dashboard design + pattern UI
+  [ ] Ops Lead: Data security review + GDPR compliance
+
+================================================================================
+FILE LOCATIONS
+================================================================================
+
+Core ML Documents:
+  workspace/docs/ml-engineer/WEEK_1_PLAN.md
+  workspace/docs/ml-engineer/SPIKE_DETECTION.md
+  workspace/docs/ml-engineer/CONFIDENCE_SCORE_FORMULA.md
+  workspace/docs/ml-engineer/SEB_SPIKE_LABELING_GUIDE.md
+  workspace/docs/ml-engineer/WEEK1_CLARIFICATIONS.md
+  workspace/docs/ml-engineer/WEEK1_COMPLETION_SUMMARY.md
+  workspace/docs/ml-engineer/WEEK1_DELIVERABLES_MANIFEST.txt
+
+API & Contract:
+  workspace/docs/SHARED-API-CONTRACT.md (v1.0.0, co-signed)
+
+Review Files:
+  workspace/docs/reviewer/INBOX-TASK-ML-001-WEEK1.md
+  workspace/docs/reviewer/REVIEW-TASK-ML-001-WEEK1-2026-03-22.md
+  workspace/docs/reviewer/INBOX-ML-ENG-WEEK1-v2.md
+  workspace/docs/reviewer/REVIEW-ML-ENG-WEEK1-v2-REVIEWER.md
+
+Supporting Directories:
+  workspace/docs/ml-engineer/algorithms/SPIKE_DETECTION.md
+  workspace/docs/ml-engineer/ml-pipeline/ (empty, ready for Week 2 code)
+  workspace/docs/ml-engineer/model-registry/ (empty, ready for v1.0 model)
+  workspace/docs/ml-engineer/notebooks/ (empty, ready for Jupyter analysis)
+  workspace/docs/ml-engineer/validation/ (empty, ready for test harness)
+
+================================================================================
+QUALITY METRICS & SUCCESS CRITERIA
+================================================================================
+
+Algorithm Validation (This Week):
+  Target: F1 >0.80 on Seb's CGM data
+  Baseline: Gold standard = Seb's manual labels (200 windows)
+  Success Metric: Precision >0.85, Recall >0.75
+  Status: Testing Mon 20–Fri 22
+
+Documentation Completeness:
+  Target: All Phase 1 algorithms fully specified
+  Status: ✅ Complete (WEEK_1_PLAN + support docs)
+
+Cross-Team Coordination:
+  Target: No integration surprises Week 2
+  Status: ✅ Aligned (API contract signed, confidence formula provided, pattern thresholds defined)
+
+Phase 1 Scope Discipline:
+  Target: No Phase 2 creep
+  Status: ✅ Locked (hard-stop rule in place)
+
+================================================================================
+SIGN-OFF & AUTHOR ATTRIBUTION
+================================================================================
+
+Authored by: ML Engineer (Subagent, Depth 2)
+Date: 2026-03-19 (Week 1 Close)
+Submitted to: Diabetic AI Reviewer (Subagent, Depth 3)
+Reviewed: ✅ PASS (both v1 and v2)
+Status: READY FOR HANDOFF TO CEO & WEEK 2 TEAMS
+Next Milestone: Week 2 Standup (Mon 25, 2026-03-25 @ 10:00 GMT)
+
+================================================================================
+END MANIFEST
+================================================================================

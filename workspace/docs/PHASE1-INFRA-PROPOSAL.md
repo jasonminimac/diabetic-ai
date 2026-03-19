@@ -137,32 +137,38 @@ Rationale:
 
 ## Section 3: Migration Path
 
-### Phase 1 → Phase 2: Railway → AWS
+### Phase 1 → Phase 2: Local Docker → AWS RDS/ECS
 
-The migration is straightforward because Railway runs Docker containers — the exact same Docker image built for Railway deploys to AWS ECS/Fargate without modification.
+Migration occurs when Phase 1 completes (Week 12+) and Phase 2 begins with multiple pilot users.
 
 #### Migration Trigger Points
 
-Migrate to AWS when ANY of the following occur:
-- **Users:** > 100 active users (Railway becomes costly vs. AWS Reserved Instances)
-- **Data:** > 500GB PostgreSQL data (AWS Aurora scales better)
-- **Compliance:** Enterprise customer requires AWS BAA or SOC 2 audit
-- **Cost:** Railway bill exceeds £50/month (AWS Reserved is cheaper at scale)
-- **HA requirement:** Need 99.9%+ SLA with multi-AZ failover
+Migrate to AWS when ANY of the following occur (likely Week 13+):
+- **Users:** Adding 2–5 real pilot users beyond Seb (cannot be served from local docker compose)
+- **Uptime requirement:** Need 24/7 availability (local server may be restarted for updates)
+- **Network:** Need stable public URL (instead of localhost/VPN tunneling)
+- **Data backup:** Need automated, redundant backups (not manual dumps)
+- **Security:** Need production-grade encryption, secrets management
+- **Compliance:** Real users need HIPAA/GDPR audit trails and compliance certifications
 
-#### Data Export (Railway → AWS RDS)
+#### Data Export (Local Docker → AWS RDS)
 
 ```bash
-# Step 1: Export from Railway PostgreSQL
-railway run pg_dump \
+# Step 1: Export from local PostgreSQL (running in Docker)
+docker exec diabetic-ai-postgres pg_dump \
+  --username admin \
   --format=custom \
   --verbose \
   --no-acl \
   --no-owner \
-  $DATABASE_URL \
-  > diabetic_ai_export_$(date +%Y%m%d).dump
+  diabetic_ai \
+  > /backups/diabetic_ai_export_$(date +%Y%m%d).dump
 
-# Step 2: Create AWS RDS PostgreSQL instance (db.t3.micro initially)
+# Step 2: Verify the dump (check file size, line count)
+du -h diabetic_ai_export_*.dump
+file diabetic_ai_export_*.dump
+
+# Step 3: Create AWS RDS PostgreSQL instance (Terraform or AWS CLI)
 aws rds create-db-instance \
   --db-instance-identifier diabetic-ai-prod \
   --db-engine postgres \
@@ -170,372 +176,522 @@ aws rds create-db-instance \
   --db-instance-class db.t3.micro \
   --allocated-storage 20 \
   --master-username admin \
-  --master-user-password $DB_PASSWORD
+  --master-user-password $DB_PASSWORD \
+  --security-group-ids sg-xxxxx
 
-# Step 3: Restore to AWS RDS
+# Step 4: Wait for RDS to be available
+aws rds wait db-instance-available --db-instance-identifier diabetic-ai-prod
+
+# Step 5: Restore to AWS RDS
 pg_restore \
   --host $AWS_RDS_ENDPOINT \
+  --port 5432 \
   --username admin \
   --dbname diabetic_ai \
   --verbose \
+  --no-owner \
+  --no-acl \
   diabetic_ai_export_$(date +%Y%m%d).dump
 
-# Step 4: Verify row counts match
-psql $RAILWAY_DB_URL -c "SELECT COUNT(*) FROM glucose_readings;"
-psql $AWS_RDS_URL    -c "SELECT COUNT(*) FROM glucose_readings;"
+# Step 6: Verify row counts match
+psql postgresql://admin:$LOCAL_PASS@localhost:5432/diabetic_ai \
+  -c "SELECT COUNT(*) as count FROM glucose_readings;"
+  
+psql postgresql://admin:$AWS_PASS@$AWS_RDS_ENDPOINT:5432/diabetic_ai \
+  -c "SELECT COUNT(*) as count FROM glucose_readings;"
+  
+# Counts should match exactly
 ```
 
-#### Zero Downtime Migration Strategy
+#### Zero-Downtime Strategy (Phase 2+)
 
-For Phase 1 (1–5 users), brief downtime is acceptable. Recommended approach:
-
-```
-1. Pre-migration (1 day before):
-   - Announce maintenance window to pilot users (Seb + others)
-   - Take full Railway DB dump, verify restore to staging AWS RDS
-
-2. Migration day:
-   - Put API in maintenance mode (return 503 + "scheduled maintenance" message)
-   - Final pg_dump from Railway
-   - pg_restore to AWS RDS
-   - Update DATABASE_URL environment variable to point to AWS RDS
-   - Deploy same Docker image to AWS ECS/Fargate
-   - Health check: curl https://new-api.domain.com/health
-   - Switch DNS (or load balancer) to new AWS endpoint
-   - Re-enable API
-
-3. Total estimated downtime: 15–30 minutes
-   (Acceptable for Phase 1 pilot; Phase 2 requires blue-green or read-replica cutover)
-```
-
-#### True Zero-Downtime (if needed for Phase 2)
+For Phase 2 with multiple real users, use this approach:
 
 ```
-1. Enable logical replication on Railway PostgreSQL
-2. Set up AWS RDS as subscriber (ongoing sync)
-3. When replicated and caught up:
-   - Set Railway DB read-only
-   - Promote AWS RDS
-   - Switch connection strings
-   - Total downtime: < 60 seconds
+1. Pre-migration (1 day before, notify all users):
+   - Announce maintenance window (e.g., "Upgrade weekend, 2 hours")
+   - Take full backup to S3: aws s3 cp diabetic_ai_export.dump s3://backup-bucket/
+   - Test restore to staging AWS RDS (in parallel environment)
+
+2. Migration morning:
+   - Stop mobile app backend: Return 503 "Maintenance in progress"
+   - Final pg_dump from local Docker
+   - Full restore to AWS RDS (takes ~5–10 min for Phase 2 volume)
+   - Update DATABASE_URL env vars in Docker service config to point to AWS
+   - Redeploy backend to AWS ECS (or keep local and use AWS RDS remote connection)
+   - Health check: curl https://api.diabetic-ai.com/health
+   - Enable app frontend: Users reconnect automatically
+
+3. Total downtime: 15–30 minutes (acceptable for pilot phase)
+
+4. Rollback plan (if restore fails):
+   - Keep local Docker PostgreSQL running during migration
+   - If AWS restore has issues, rollback to local Docker within 5 minutes
+   - No data loss (all writes are to the dump, not live DB)
 ```
 
-#### Cost at Scale: Railway vs. AWS
+#### Cost Comparison: Local vs AWS
 
-| Users | Railway/month | AWS (on-demand)/month | AWS (reserved 1yr)/month |
-|---|---|---|---|
-| 1–10 | £8–15 | £35–50 | Not worth it yet |
-| 10–100 | £15–40 | £50–80 | £35–55 |
-| 100–500 | £40–120 | £80–150 | £50–90 |
-| 500–1000 | £120–250 | £150–300 | £80–140 |
-| 1000+ | £250+ (switch) | £300+ | £150+ (better) |
+| Phase | Infrastructure | Users | Monthly Cost |
+|-------|---|---|---|
+| **Phase 1 (current)** | Local Docker | 1 (Seb) | £0 |
+| **Phase 2 (early)** | Local Docker OR AWS | 2–5 pilots | £0 or £30–45 |
+| **Phase 2 (scale)** | AWS RDS + ECS | 10–50 | £50–100 |
+| **Phase 3 (growth)** | AWS with auto-scaling | 100+ | £150–500 |
 
-**Conclusion:** Railway is cheaper until ~200–500 users. AWS Reserved Instances win at scale.
+**Decision point:** When recruiting real Phase 2 users (Week 13+), founder decides whether to:
+- Keep local Docker (if pilots commit to fixed testing windows, not 24/7 uptime)
+- Migrate to AWS (for true prod-like stability and compliance)
+
+The infrastructure is agnostic — same Docker image runs everywhere.
 
 ---
 
-## Section 4: Deployment Instructions
+## Section 4: Deployment Instructions (Local Docker Compose)
 
-### Step 1: Account Creation
-
-```
-1. Create Railway account: https://railway.app
-   - Sign in with GitHub (enables automatic GitHub deployments)
-   - Select "Hobby" plan ($5/month base = ~£4/month)
-   - Billing: Add card (charged usage-based)
-
-2. Install Railway CLI (optional but useful for ops):
-   npm install -g @railway/cli
-   railway login
-```
-
-### Step 2: Database Creation (PostgreSQL)
+### Step 1: Prerequisites
 
 ```bash
-# Via Railway Dashboard:
-# 1. New Project → Add Service → Database → PostgreSQL
-# 2. Railway provisions PostgreSQL 15 in ~30 seconds
-# 3. Note the DATABASE_URL from Variables tab
+# Verify Docker and Docker Compose are installed
+docker --version        # Should be v24+
+docker-compose --version # Or: docker compose --version (new syntax)
 
-# Via CLI:
-railway init --name diabetic-ai
-railway add --plugin postgresql
+# Verify sufficient disk space
+df -h                   # Need 10GB+ free
 
-# Connect directly to verify:
-railway connect postgresql
-
-# Run initial migrations:
-railway run node dist/migrate.js
-# or: railway run npm run migrate
-
-# TimescaleDB (optional — if using Docker custom image):
-# 1. New Service → Docker Image → timescale/timescaledb:latest-pg15
-# 2. Set POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB env vars
-# 3. Use the internal hostname for DATABASE_URL
+# Create project directory
+mkdir -p ~/diabetic-ai
+cd ~/diabetic-ai
 ```
 
-### Step 3: API Deployment (Docker Container)
+### Step 2: Docker Compose File
 
-```bash
-# Option A: GitHub Auto-Deploy (recommended)
-# 1. Push Dockerfile to GitHub repo
-# 2. Railway Dashboard → New Service → GitHub Repo
-# 3. Railway detects Dockerfile automatically
-# 4. Every push to main branch auto-deploys
-
-# Option B: Railway CLI deploy
-railway up --detach
-
-# The existing Dockerfile from DEPLOYMENT.md works without modification:
-# FROM node:20-alpine AS builder
-# ... (same as documented)
-
-# Verify deployment:
-curl https://diabetic-ai-api.railway.app/health
-# Expected: { "status": "ok", "db": "connected" }
-```
-
-### Step 4: Environment Variables + Secrets
-
-```bash
-# Via Railway Dashboard: Service → Variables tab
-# Or via CLI:
-
-railway variables set NODE_ENV=production
-railway variables set PORT=3000
-railway variables set JWT_SECRET=$(openssl rand -hex 32)
-railway variables set JWT_REFRESH_SECRET=$(openssl rand -hex 32)
-railway variables set DEXCOM_CLIENT_ID=<from_dexcom_developer_portal>
-railway variables set DEXCOM_CLIENT_SECRET=<from_dexcom_developer_portal>
-railway variables set LIBRE_API_KEY=<from_libre_developer_portal>
-
-# DATABASE_URL is auto-injected by Railway when PostgreSQL plugin is added
-# No manual configuration needed
-
-# For secrets rotation (manual process — Railway doesn't auto-rotate):
-# 1. Generate new secret
-# 2. Update variable in Railway dashboard
-# 3. Railway redeploys automatically
-
-# Note: For Phase 2/AWS migration, all these variables map directly to:
-# AWS Secrets Manager → same key names
-# No code changes required, just environment variable source changes
-```
-
-### Step 5: CI/CD Integration (GitHub Actions)
+Create `docker-compose.yml` in the project root:
 
 ```yaml
-# .github/workflows/deploy.yml
-name: Deploy to Railway
+version: '3.8'
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: diabetic-ai-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secure_dev_password_change_in_prod}
+      POSTGRES_DB: diabetic_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d diabetic_ai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - diabetic-ai-net
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: diabetic-ai-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://admin:${DB_PASSWORD:-secure_dev_password_change_in_prod}@postgres:5432/diabetic_ai
+      JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_change_in_prod}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_in_prod}
+      DEXCOM_CLIENT_ID: ${DEXCOM_CLIENT_ID:-sandbox}
+      DEXCOM_CLIENT_SECRET: ${DEXCOM_CLIENT_SECRET:-sandbox}
+      DEXCOM_SANDBOX_MODE: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - diabetic-ai-net
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: 'backend/package-lock.json'
+volumes:
+  postgres_data:
 
-      - name: Install dependencies
-        working-directory: ./backend
-        run: npm ci
-
-      - name: Run tests
-        working-directory: ./backend
-        run: npm run test:ci
-
-      - name: Security audit
-        working-directory: ./backend
-        run: npm audit --audit-level=high
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
-
-      - name: Deploy to Railway
-        run: railway up --detach --service diabetic-ai-api
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-
-      - name: Wait for deployment health
-        run: |
-          sleep 30
-          curl -f https://diabetic-ai-api.railway.app/health || exit 1
-
-      - name: Notify on failure
-        if: failure()
-        run: echo "Deployment failed — check Railway dashboard"
+networks:
+  diabetic-ai-net:
+    driver: bridge
 ```
+
+### Step 3: Environment Configuration
+
+Create `.env` file in project root:
 
 ```bash
-# Setup:
-# 1. Generate Railway token: railway tokens create deploy-token
-# 2. Add to GitHub Secrets: RAILWAY_TOKEN = <token>
-# 3. Push to main → auto-deploys
+# Database
+DB_PASSWORD=change_this_to_a_strong_password_in_production
+
+# JWT Secrets (generate with: openssl rand -hex 32)
+JWT_SECRET=your_jwt_secret_here_min_32_characters
+JWT_REFRESH_SECRET=your_refresh_secret_here_min_32_characters
+
+# Dexcom (sandbox for Phase 1)
+DEXCOM_CLIENT_ID=4ImAYL7wlPKTbzGLoQmeqxMCZsZBfsBV
+DEXCOM_CLIENT_SECRET=sandbox_secret_placeholder
+DEXCOM_SANDBOX_MODE=true
+DEXCOM_REDIRECT_URI=http://localhost:3000/auth/dexcom/callback
+
+# Node environment
+NODE_ENV=development
+PORT=3000
 ```
 
-**Comparison to AWS pipeline:** Removes ECR push, ECS task update, ALB health check waiting. Simpler = less to debug at 2am.
+**Important:** Add `.env` to `.gitignore` (do NOT commit secrets to Git).
 
-### Step 6: Monitoring & Alerts
-
-**Free tier options for Phase 1:**
-
-| Tool | What it monitors | Cost | Notes |
-|---|---|---|---|
-| **Railway built-in logs** | Container stdout/stderr, crash logs | Free | Real-time in dashboard |
-| **Railway metrics** | CPU, RAM, request count | Free | Basic graphs in dashboard |
-| **UptimeRobot** | API availability (ping /health every 5min) | Free (50 monitors) | Email alert if down |
-| **Sentry** (free tier) | Application errors, stack traces | Free (5k events/month) | Add to Node.js app |
-| **Logtail** (free tier) | Structured log aggregation, search | Free (1GB/month) | Better than Railway logs |
-
-```typescript
-// Add Sentry to Node.js API (5 lines):
-import * as Sentry from "@sentry/node";
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
-  environment: process.env.NODE_ENV,
-});
-// Auto-captures unhandled exceptions, slow requests, DB errors
+```bash
+echo ".env" >> .gitignore
+git add .gitignore
+git commit -m "Ignore .env file"
 ```
 
-**Paid monitoring (Phase 2 / AWS):**
-- AWS CloudWatch: ~£5/month (as per DEPLOYMENT.md)
-- Datadog, New Relic: £20–50/month (overkill for Phase 1)
-- PagerDuty: £15/month per user (on-call alerts)
+### Step 4: Database Initialization
 
-**Phase 1 recommendation:** UptimeRobot (free) + Sentry (free tier) + Railway built-in logs = sufficient for 1–5 pilot users. No paid monitoring needed until Phase 2.
+Create `init-db.sql`:
+
+```sql
+-- Create extensions
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "hstore";
+
+-- Create user tables
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  diabetes_type VARCHAR(50) NOT NULL CHECK (diabetes_type IN ('type-1', 'type-2', 'gestational')),
+  timezone VARCHAR(50) DEFAULT 'UTC',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create glucose readings table
+CREATE TABLE glucose_readings (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  value_mg_dL DECIMAL(5,1) NOT NULL CHECK (value_mg_dL >= 0 AND value_mg_dL <= 600),
+  recorded_at TIMESTAMP NOT NULL,
+  source VARCHAR(50) CHECK (source IN ('cgm', 'manual', 'meter')),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(user_id, recorded_at)
+);
+
+-- Create indexes for common queries
+CREATE INDEX idx_glucose_user_time ON glucose_readings(user_id, recorded_at DESC);
+CREATE INDEX idx_glucose_recorded_at ON glucose_readings(recorded_at DESC);
+
+-- Audit log table (GDPR compliance)
+CREATE TABLE audit_logs (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  action VARCHAR(255) NOT NULL,
+  resource_type VARCHAR(100),
+  resource_id UUID,
+  changes JSONB,
+  ip_address INET,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_audit_user ON audit_logs(user_id, created_at DESC);
+CREATE INDEX idx_audit_action ON audit_logs(action, created_at DESC);
+```
+
+The Docker image will automatically run this on first startup.
+
+### Step 5: Backend Dockerfile
+
+Create `backend/Dockerfile`:
+
+```dockerfile
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/node_modules ./node_modules
+COPY . .
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+  CMD npm run health || exit 1
+
+CMD ["npm", "start"]
+```
+
+### Step 6: Start Services
+
+```bash
+# Start in background (daemonized)
+docker-compose up -d
+
+# View logs
+docker-compose logs -f api
+docker-compose logs -f postgres
+
+# Verify health
+curl http://localhost:3000/health
+# Expected: { "status": "ok", "database": "connected", "version": "1.0.0" }
+
+# Verify PostgreSQL is running
+docker exec diabetic-ai-postgres psql -U admin -d diabetic_ai -c "\dt"
+# Should list: users, glucose_readings, audit_logs
+```
+
+### Step 7: Connect Mobile App
+
+**For iOS/Android simulator on same machine:**
+```
+API_URL=http://localhost:3000
+WEBSOCKET_URL=ws://localhost:3000
+```
+
+**For real device on home WiFi:**
+```
+API_URL=http://192.168.x.x:3000  (replace x.x with your machine's LAN IP)
+WEBSOCKET_URL=ws://192.168.x.x:3000
+```
+
+**For remote access (tunneling):**
+```bash
+# Use ngrok (free tier for dev)
+ngrok http 3000
+# Copy the generated HTTPS URL: https://xxxx-xx-xxx-xx.ngrok.io
+# Use that as API_URL in the mobile app
+```
+
+### Step 8: Manual Backups
+
+```bash
+# Create backup
+docker exec diabetic-ai-postgres pg_dump \
+  -U admin \
+  -d diabetic_ai \
+  --format=custom \
+  > ./backups/diabetic_ai_$(date +%Y%m%d_%H%M%S).dump
+
+# Restore from backup (if needed)
+docker exec -i diabetic-ai-postgres pg_restore \
+  -U admin \
+  -d diabetic_ai \
+  < ./backups/diabetic_ai_20260319_120000.dump
+
+# Export to CSV (for data sharing)
+docker exec diabetic-ai-postgres psql \
+  -U admin -d diabetic_ai \
+  -c "COPY glucose_readings TO STDOUT WITH CSV HEADER" \
+  > glucose_export.csv
+```
+
+### Step 9: Stopping Services
+
+```bash
+# Stop (preserves data)
+docker-compose down
+
+# Stop and remove volumes (DELETES DATA)
+docker-compose down -v
+
+# Stop specific service
+docker-compose stop api
+docker-compose stop postgres
+```
 
 ---
 
 ## Section 5: Risks & Tradeoffs
 
-### Cold Starts
+### Uptime & Availability
 
-**Railway:** No cold starts on paid Hobby plan. Containers run 24/7 (unlike Render's free tier which spins down after 15 minutes of inactivity).
+**Local Docker:**
+- Uptime depends on Seb's machine/server
+- If machine restarts: services restart (but data is persistent in volumes)
+- No automatic failover or redundancy
+- Suitable for 1 pilot user; not suitable for production
 
-- Free tier: Yes, containers sleep after 15 min inactivity → 30s startup delay
-- Hobby plan (£4/month): No sleep → always-on
+**Mitigation (Phase 1):**
+- Seb's machine must stay powered on during testing sessions
+- Data is safe (persisted to disk volumes)
+- If machine crashes, restart Docker Compose (`docker-compose up -d`) to resume
+- No SLA expected for Phase 1 (Seb understands it's a development environment)
 
-**For Diabetic AI Phase 1:** CGM sync happens every 5 minutes — container never sleeps on free tier. But Hobby plan is recommended for reliability.
+**When to migrate (Phase 2):**
+- When recruiting real users who expect 24/7 availability
+- Or when running background jobs that need constant uptime (e.g., daily summaries at specific times)
 
-### Uptime SLA
+### Network Access
 
-| Platform | SLA | Notes |
+**Local Docker challenges:**
+
+| Scenario | Solution | Notes |
 |---|---|---|
-| Railway | No formal SLA | But historically 99.5%+ uptime based on community reports |
-| Railway Pro | 99.9% SLA | Available at higher price tiers |
-| AWS (Phase 2) | 99.99% (multi-AZ) | With proper setup |
+| **Testing on same WiFi** | Use machine's LAN IP (192.168.x.x:3000) | No special setup needed |
+| **Testing from different WiFi** | ngrok tunneling (free tier) | Generates temporary HTTPS URL |
+| **Remote access over internet** | VPN to home network + ngrok | Higher latency; for testing only |
+| **Production deployment** | Migrate to AWS (Phase 2) | Real URLs, proper DNS, etc. |
 
-**Phase 1 acceptable:** 99% uptime (< 7h downtime/month). For a pilot app where the main user is the founder who knows it's pre-production, this is fine.
+**Phase 1 acceptable:** Testing is local or via ngrok. No public internet exposure.
+
+### Backup & Recovery
+
+**Responsibility:**
+- Seb manually runs `pg_dump` before major changes
+- Backups stored locally and optionally synced to cloud storage (S3, GitHub, etc.)
+- No automatic backups like Phase 2 AWS RDS provides
+
+**Procedure:**
+```bash
+# Add this to a cron job or reminder (weekly)
+docker exec diabetic-ai-postgres pg_dump \
+  -U admin diabetic_ai \
+  --format=custom \
+  > ~/Dropbox/backups/diabetic_ai_$(date +%Y%m%d).dump
+```
+
+**Recovery:**
+- If PostgreSQL volume is deleted: Restore from backup (1–2 min process)
+- If Seb's machine dies: Backup is lost (no redundancy in Phase 1)
 
 **Mitigations:**
-- UptimeRobot alerts if down > 2 min
-- Railway status page: status.railway.app (subscribe to incidents)
-- Manual restart via CLI if needed: `railway redeploy`
+- Store backups in 2–3 places (local external drive + cloud storage like Dropbox, S3, or GitHub)
+- Weekly reminder to run backup
 
-### Support
+**Phase 2 improvement:** AWS RDS automatic backups (7-day retention, cross-region replication)
 
-**Railway:** Community Discord (response in hours), email support (24–48h for Hobby). No SLA.
+### Security
 
-**What this means practically:** If Railway goes down, we cannot escalate to a support engineer for immediate fix. We monitor via UptimeRobot + status page. Likely resolution time: same day.
+**Local Docker security posture:**
 
-**For Phase 1 (1 pilot user who is the founder):** Acceptable risk. If Railway has an outage during pilot, Seb understands.
+| Aspect | Phase 1 Status | Mitigation |
+|---|---|---|
+| **Network** | HTTP localhost, LAN IP only | No public internet exposure |
+| **Database auth** | Single admin user with dev password | Acceptable for dev; must change for prod |
+| **Secrets** | .env file (local disk) | Keep .env in .gitignore; don't commit |
+| **Encryption at rest** | Docker volume (ext4 filesystem) | Data on disk is not encrypted (dev acceptable) |
+| **TLS/HTTPS** | Self-signed cert on localhost | Acceptable for dev; Phase 2 uses prod certs |
+| **Audit logs** | Written to PostgreSQL | Tracks all data modifications (GDPR compliance) |
 
-**For Phase 2 (real clinical users):** Must migrate to AWS with proper support contracts.
+**Phase 1 acceptable:** No external threat model. Seb's machine, trusted network.
 
-### Lock-in Risks
+**Phase 2 (real users) must include:**
+- Encryption at rest (EBS volumes with AWS KMS)
+- Real HTTPS certificates (AWS Certificate Manager)
+- Multi-user auth with strong password policy
+- Regular security audits
+- HIPAA-compliant logging and monitoring
 
-**Railway lock-in is LOW because:**
-- Our app runs in a Docker container — portable to any cloud
-- DATABASE_URL is a standard PostgreSQL connection string — no proprietary extensions
-- No Railway-specific SDKs or APIs in our application code
-- Backup data exportable via standard pg_dump at any time
+### Scalability
 
-**Worst case scenario (Railway shuts down):**
-1. Export data: `pg_dump > backup.sql`
-2. Spin up new Postgres on any provider (Render, Fly.io, AWS RDS)
-3. Deploy same Docker image
-4. Update environment variables
-5. **Estimated recovery time: 2–4 hours**
+**Local Docker limitations:**
 
-**Comparison to AWS lock-in risk:** AWS services (ECR, ECS, RDS-specific parameter groups, Secrets Manager, CloudWatch alarms) are much harder to migrate away from than Railway. Railway is paradoxically *lower lock-in* than AWS for a Phase 1 deployment.
+| Limit | Phase 1 Capacity | When to migrate |
+|---|---|---|
+| **CPU** | 1–2 cores | > 5 concurrent users |
+| **RAM** | 8–16 GB | > 10 concurrent users |
+| **Disk** | 50–100 GB | > 1 TB historical data |
+| **Network** | Home/office internet | > 100 users |
+| **Concurrent connections** | ~50 WebSocket | > 50 concurrent users |
+
+**For Phase 1 (Seb only):** Zero scalability concerns. Single user, minimal traffic.
+
+**Migration timing:** When Phase 2 adds real users (Week 13+), AWS infrastructure scales automatically.
 
 ---
 
 ## Section 6: Comparison Table
 
-| Platform | Backend Hosting | Database | Total/mo (£) | Scalability | Vendor Lock-in | Migration to AWS |
-|---|---|---|---|---|---|---|
-| **Railway** ⭐ | Docker container, 0.5 vCPU, 512MB | PostgreSQL 15, 1GB RAM | **£8–12** | Good (scales to ~500 users) | Low (Docker + standard Postgres) | Easy (pg_dump + same Dockerfile) |
-| **Render** | Web service, 0.5 CPU, 512MB | PostgreSQL, shared | **£10–14** | Good (auto-scaling available) | Low | Easy |
-| **Fly.io** | Micro VM (shared-cpu-1x), 256MB | Fly Postgres (3-node replica) | **£12–18** | Excellent (global regions) | Low | Easy |
-| **Supabase** | No backend hosting (DB+Auth only) | PostgreSQL, 8GB free | **£0–20** | Fair (DB only, no container hosting) | Medium (PostgREST, auth SDK) | Moderate |
-| **AWS Free Tier** | EC2 t3.micro (free 12mo) or Fargate | db.t3.micro RDS (free 12mo) | **£0–5 (yr 1), £30–45 (yr 2)** | Excellent | High | N/A |
-| **AWS Full Setup** | Fargate (per DEPLOYMENT.md) | RDS db.t3.micro | **£30–45** | Excellent | High | N/A |
+| Platform | Backend Hosting | Database | Total/mo (£) | Scalability | Suitable for Phase 1 |
+|---|---|---|---|---|---|
+| **Local Docker** ⭐⭐⭐ | Dev machine/home server | PostgreSQL container | **£0** | 1 user only | ✅ **YES** — Founder decision |
+| **Railway** | Docker container (cloud) | PostgreSQL plugin | **£8–12** | 5–50 users | ✅ Alternative (if wanted uptime) |
+| **Render** | Web service | PostgreSQL | **£10–14** | 5–50 users | ✅ Alternative |
+| **Fly.io** | Micro VM | PostgreSQL | **£12–18** | Global regions | ✅ Alternative (overkill) |
+| **AWS RDS+ECS** | ECS Fargate | RDS db.t3.micro | **£30–45** | 50+ users | ✅ Phase 2 target |
 
 ### Analysis
 
-**Railway (Recommended):**
-- Best balance of simplicity, cost, and migration ease
-- Native PostgreSQL with no extra setup
-- GitHub auto-deploy is fastest CI/CD to implement
-- Used by many health-tech startups in early stages
+**Local Docker (SELECTED FOR PHASE 1):**
+- **Pros:** Zero cost, full control, easy iteration, no external dependencies
+- **Cons:** Requires Seb's machine to stay on, no automatic backups, not 24/7 uptime
+- **Best for:** 1 founder pilot user who understands it's development
+- **Migrate when:** Phase 2 adds real users needing constant availability
 
-**Render:**
-- Slightly more expensive than Railway
-- Good alternative if Railway experiences issues
-- PostgreSQL support is solid but TimescaleDB not pre-installed
-- Free tier spins down after 15 min (problematic for CGM sync)
+**Railway (NOT SELECTED, but valid alternative):**
+- If uptime > cost was the concern
+- Good failover from local Docker if development laptop fails
+- Easy GitHub auto-deploy
 
-**Fly.io:**
-- Best for multi-region deployments (EU + US from day 1)
-- More complex to set up (Fly CLI, fly.toml config)
-- 3-node Postgres replica is more robust than Railway's single instance
-- Worth considering if Seb wants EU data residency + US expansion from day 1
-- Slight overkill for Phase 1
-
-**AWS Free Tier:**
-- Not recommended for Phase 1 despite being "free":
-  - Free tier expires after 12 months (problem if pilot extends)
-  - Still requires full Terraform/VPC/IAM setup overhead
-  - EC2 t3.micro + RDS db.t3.micro + NAT Gateway = £30–45/month post-free-tier
-  - No auto-deployment without significant CI/CD work
-  - Too much ops overhead for a 12-week MVP with 1 user
+**AWS (DEFERRED TO PHASE 2):**
+- Real production readiness
+- Enterprise compliance
+- Suitable when 5+ real users + HIPAA requirements
 
 ---
 
 ## Implementation Recommendation
 
-**Start with Railway. Plan for AWS at 100+ users.**
+**Use Local Docker Compose for Phase 1. Migrate to AWS when Phase 2 begins.**
 
-**Immediate actions (Week 1, can be done in 30 minutes):**
-1. CEO or MVP Engineer creates Railway account
-2. Create PostgreSQL plugin
-3. Connect GitHub repo → auto-deploy on push to `main`
-4. Set environment variables (JWT secret, Dexcom API keys)
+**Immediate actions (Week 1, 1–2 hours of work):**
+1. MVP Engineer sets up docker-compose.yml in Git repo
+2. MVP Engineer creates init-db.sql with schema
+3. MVP Engineer configures .env (development secrets)
+4. MVP Engineer and Seb test locally: `docker-compose up -d`
 5. Verify `/health` endpoint responds
+6. Connect mobile app to localhost:3000 (or LAN IP if remote)
+7. Test Dexcom sandbox OAuth flow
 
 **Migration trigger (Phase 1 → Phase 2):**
-- Document a specific threshold: "When monthly active users > 100 AND Railway bill > £40/month, initiate AWS migration"
-- This gives the team a clear, objective decision point
+- Week 13: Phase 2 pilot recruitment starts
+- Ops Lead plans AWS migration (RDS + ECS)
+- Data is exported: `pg_dump` from local Docker → AWS RDS restore
+- Timeline for Phase 2 AWS deployment: 1–2 weeks
+
+**Cost savings (Phase 1):**
+- Railway alternative: ~£100 over 12 weeks
+- Local Docker: **£0** ✅
+- **Total Phase 1 infrastructure cost: £0**
+
+**When Phase 2 launches (Week 13+):**
+- AWS costs begin: ~£50–100/month
+- Funded by Phase 2 revenue model (to be determined)
 
 ---
 
-*Document prepared by Ops Lead for Reviewer quality gate. All costs are estimates as of March 2026; actual bills may vary ±20% based on usage.*
+## Deployment Checklist (MVP Engineer + Ops Lead)
+
+- [ ] Docker + Docker Compose installed (v24+)
+- [ ] `docker-compose.yml` created and tested locally
+- [ ] `.env` file created (secrets configured)
+- [ ] `init-db.sql` schema deployed
+- [ ] PostgreSQL container starts and health-checks pass
+- [ ] Backend API container starts and responds to `/health`
+- [ ] Mobile app connects to `http://localhost:3000` (simulator) or LAN IP (device)
+- [ ] Dexcom sandbox OAuth flow tested
+- [ ] Manual backup script documented (`pg_dump` command in README)
+- [ ] All team members have docker-compose.yml in Git repo
+- [ ] `.env` added to `.gitignore` (secrets never committed)
+
+---
+
+*Document updated by Ops Lead (2026-03-19) to reflect founder decision: Local Docker Compose Phase 1, AWS migration Phase 2+.*
+*All costs are estimates; actual infrastructure spend for Phase 1: £0.*

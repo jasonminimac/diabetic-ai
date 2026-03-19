@@ -61,7 +61,7 @@ model GlucoseReading {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   timestamp             DateTime
-  glucose_mg_dl         Float     // Range: 40–600
+  glucose_mg_dl         Float     // Range: 40–400 (per SHARED-API-CONTRACT.md)
   source                String    // "dexcom_g7", "freestyle_libre_3", "manual", etc.
   sensorId              String?   // Device identifier
   qualityScore          Float     @default(1.0) // 0–1
@@ -220,6 +220,7 @@ model Regime {
 model SpikeEvent {
   id                    String    @id @default(uuid())
   userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   startTime             DateTime
   peakTime              DateTime

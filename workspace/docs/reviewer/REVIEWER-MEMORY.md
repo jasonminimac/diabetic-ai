@@ -208,15 +208,39 @@
 - **P2:** CEO/Seb to decide Fly.io (EU+US day 1) vs. Railway (EU first) based on data residency requirements.
 - **P2:** MVP Engineer to update CI/CD docs to Railway workflow once adopted.
 
-## Outstanding Action Items (Updated 2026-03-18)
-- [ ] Seb: Apply for Dexcom production access TODAY — developer.dexcom.com
-- [ ] Ops Lead: Publish draft privacy policy URL (P1 — needed for Dexcom application)
-- [ ] CEO + ML Eng + MVP Eng: TimescaleDB decision — standard Postgres BRIN vs. Railway custom Docker (P1, before Railway setup)
-- [ ] CEO/Seb: Fly.io vs. Railway data residency decision (P2)
+### OPS-LEAD-WEEK1-v2 Review (2026-03-19)
+
+**Verdict:** ✅ **PASS** — All 8 mandated ops tasks complete and correct.
+
+**Key findings:**
+- Medical device classification justified (Phase 1: insights app, not device; Phase 3 regulatory roadmap included)
+- GDPR framework is user-centric and thorough (consent model, data minimization, retention)
+- Security posture appropriate for Phase 1 (dev acceptable, clear Phase 2→prod upgrade path)
+- Founder decision (local Docker Compose, £0) correctly applied to infrastructure proposal
+- Healthcare lawyer shortlist is actionable (5 qualified firms, contact details, estimated cost)
+- Operations manual comprehensive (incident response, data breach, user support escalation)
+- Phase 1→2 migration path clear and feasible (pg_dump + ECS, no code changes needed)
+- No Phase 2 scope creep; all features properly scoped
+
+**P0 issues:** None.
+
+**P1 clarification (non-blocking):** Backup automation scope — manual vs. automated. Ops Lead to choose and document clearly.
+
+**P2 suggestions (optional):** Founder risk tolerance decision deadline clarification, HIPAA context for USA Phase 3, minimal docker-compose.yml example embed.
+
+**Status:** ✅ READY FOR PHASE 1 IMPLEMENTATION. MVP Engineer can begin docker-compose setup. Seb can begin lawyer engagement this week.
+
+---
+- [x] Seb: Apply for Dexcom production access — pushed to Week 3–4 (sandbox sufficient Phase 1)
+- [ ] Ops Lead: Publish draft privacy policy URL (needed for Dexcom production application Week 3–4)
+- [x] CEO + ML Eng + MVP Eng: TimescaleDB decision — standard Postgres sufficient Phase 1 (decision made)
+- [x] CEO/Seb: Local Docker Phase 1, not Railway — decided 2026-03-19
 - [ ] GitHub org needed by Monday (carried from Week 1)
-- [ ] AWS account setup this week (may be superseded by Railway decision — CEO to confirm if AWS still needed for Phase 1)
-- [ ] Pilot user recruitment: 2–4 additional T1D users (Week 2+)
-- [x] Dexcom API sandbox access — submitted 2026-03-18 (production application now also needed)
+- [x] AWS account setup this week — deferred (using local Docker Phase 1, AWS Phase 2+)
+- [ ] Pilot user recruitment: 2–4 additional T1D users (Phase 2+, not Phase 1)
+- [x] Dexcom API sandbox access — active 2026-03-18
+- [ ] Seb: Engage healthcare lawyer this week (shortlist provided)
+- [ ] Ops Lead: Clarify backup approach (manual vs. automated) and document in ops manual
 
 ## Lock File Protocol (mandatory)
 
