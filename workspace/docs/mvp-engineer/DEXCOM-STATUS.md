@@ -1,6 +1,6 @@
 # Dexcom API Status
 
-**Last updated:** 2026-03-18
+**Last updated:** 2026-03-19
 
 ## Current Status
 
@@ -12,8 +12,8 @@
 ## App Credentials (Sandbox)
 
 - **App Name:** diabetic-ai
-- **Client ID:** `4ImAYL7wlPKTbzGLoQmeqxMCZsZBfsBV`
-- **Client Secret:** [stored in Dexcom portal — retrieve via developer.dexcom.com → My Apps → diabetic-ai → Show]
+- **Client ID:** [see `.env.example` template]
+- **Client Secret:** [see `.env.example` template]
 - **Redirect URI:** `http://localhost:3000/auth/dexcom/callback`
 - **Auth flow:** OAuth 2.0
 
@@ -43,3 +43,5 @@ Apply when:
 - Rate limits: check Dexcom docs at developer.dexcom.com/docs
 - Sandbox base URL: `https://sandbox-api.dexcom.com`
 - Production base URL: `https://api.dexcom.com`
+
+**SECURITY:** Store Client ID and Secret only in `.env` file (never in docs or code).

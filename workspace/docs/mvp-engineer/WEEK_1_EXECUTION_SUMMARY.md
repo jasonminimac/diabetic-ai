@@ -174,7 +174,7 @@ Coordinated with UX Lead, all entities finalized:
 
 ### OAuth 2.0 Flow Designed
 1. **Authorization Request:** Redirect user to Dexcom login
-   - Client ID: `4ImAYL7wlPKTbzGLoQmeqxMCZsZBfsBV`
+   - Client ID: [see `.env.example` template]
    - Redirect URI: `http://localhost:3000/api/v1/auth/dexcom/callback`
    - Scope: glucose history
 
@@ -200,10 +200,10 @@ Coordinated with UX Lead, all entities finalized:
 
 ### Dexcom Credentials (Phase 1)
 - Sandbox access: ACTIVE (week 1)
-- Sandbox Client ID: [stored in Dexcom portal] — See `workspace/docs/mvp-engineer/DEXCOM-STATUS.md`
-- Sandbox Client Secret: [stored in Dexcom portal]
+- Sandbox Client ID: [see `.env.example` template]
+- Sandbox Client Secret: [see `.env.example` template]
 - Production upgrade: Week 3–4 (after sandbox validation)
-- **NOTE:** Client ID and Secret stored in .env.example template, not hardcoded in docs
+- **SECURITY NOTE:** Do NOT store Client ID or Secret in documentation. All credentials in .env.example only (not committed).
 
 ---
 

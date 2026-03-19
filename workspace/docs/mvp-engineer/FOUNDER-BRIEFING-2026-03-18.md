@@ -14,7 +14,7 @@
 **Your Task:** Build and test the full Dexcom OAuth integration against **sandbox** immediately. Do NOT wait for production access.
 
 **Details:**
-- Client ID: `4ImAYL7wlPKTbzGLoQmeqxMCZsZBfsBV` (already registered)
+- Client ID: [see `.env.example` - sandbox credentials]
 - Redirect URI: `http://localhost:3000/auth/dexcom/callback`
 - Sandbox credentials are ready to use (see `DEXCOM-STATUS.md`)
 - Full API docs: https://developer.dexcom.com/ (sandbox section)
@@ -68,7 +68,7 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: postgres://user:pass@db:5432/diabetic_ai
-      DEXCOM_CLIENT_ID: 4ImAYL7wlPKTbzGLoQmeqxMCZsZBfsBV
+      DEXCOM_CLIENT_ID: ${DEXCOM_CLIENT_ID}  # Set in .env file
     depends_on:
       - db
     networks:
