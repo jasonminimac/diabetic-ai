@@ -1,0 +1,307 @@
+// Prisma schema for Diabetic AI Phase 1
+// This schema is locked as of 2026-03-19 and matches UX Lead approval
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// User profile - Core identity & settings
+model User {
+  id                    String    @id @default(uuid())
+  email                 String    @unique
+  passwordHash          String
+  firstName             String?
+  lastName              String?
+  timezone              String    @default("UTC")
+  diabetesType          String    // "type1", "type2", "gestational"
+  
+  // Thresholds & targets
+  hyperglycemiaThreshold_mg_dl   Int @default(140)
+  hypoglycemiaThreshold_mg_dl    Int @default(70)
+  targetRangeMin_mg_dl           Int @default(80)
+  targetRangeMax_mg_dl           Int @default(140)
+  
+  // CGM configuration
+  cgmBrand              String?   // "dexcom_g7", "freestyle_libre_3", etc.
+  cgmAuthTokenEncrypted String?   // AES-256 encrypted OAuth token
+  cgmLastSync           DateTime?
+  
+  // Insulin profile
+  insulinSensitivity_mg_dl_per_unit Float? // 1 unit → X mg/dL drop
+  basalInsulin          String?   // Type: NPH, Glargine, etc.
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  createdBy             String?
+  
+  // Relations
+  glucoseReadings       GlucoseReading[]
+  insulinEvents         InsulinEvent[]
+  foodEntries           FoodEntry[]
+  activityEntries       ActivityEntry[]
+  sleepEntries          SleepEntry[]
+  personalRules         PersonalRule[]
+  regimes               Regime[]
+  auditLogs             AuditLog[]
+  
+  @@index([email])
+  @@index([createdAt])
+}
+
+// Continuous glucose monitoring readings - TimescaleDB hypertable
+model GlucoseReading {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  timestamp             DateTime
+  glucose_mg_dl         Float     // Range: 40–600
+  source                String    // "dexcom_g7", "freestyle_libre_3", "manual", etc.
+  sensorId              String?   // Device identifier
+  qualityScore          Float     @default(1.0) // 0–1
+  isValid               Boolean   @default(true)
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  
+  // NOTE: In production, migrate to TimescaleDB hypertable for time-series compression
+  @@index([userId, timestamp])
+  @@index([timestamp])
+  @@unique([userId, timestamp, sensorId]) // Prevent duplicates
+}
+
+// Insulin administration events
+model InsulinEvent {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  timestamp             DateTime
+  insulinType           String    // "rapid", "short", "long", "nph", "basal", "other"
+  units                 Float     // Range: 0.5–100
+  injectionSite         String?   // "abdomen", "arm", "leg", "buttock", etc.
+  notes                 String?   @db.VarChar(500)
+  
+  // Linking
+  linkedFoodId          String?   // If bolus was for a meal
+  linkedFood            FoodEntry? @relation(fields: [linkedFoodId], references: [id])
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  createdBy             String?
+  
+  @@index([userId, timestamp])
+  @@index([linkedFoodId])
+}
+
+// Food / meal entries
+model FoodEntry {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  timestamp             DateTime
+  description           String    @db.VarChar(500)
+  carbs_g               Float?
+  protein_g             Float?
+  fat_g                 Float?
+  calories              Float?
+  glycemicIndex         Int?      // 0–100, nullable if unknown
+  confidence            Float     @default(0.8) // How confident is the food classification (0–1)
+  
+  // Source of entry (manual, barcode, image, etc.)
+  source                String    @default("manual") // "manual", "barcode_scan", "image_capture", "ar_glasses", "api"
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  createdBy             String?
+  
+  // Relations
+  linkedInsulin         InsulinEvent[] // One meal may have multiple insulin events
+  
+  @@index([userId, timestamp])
+}
+
+// Activity / exercise entries
+model ActivityEntry {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  timestamp             DateTime
+  durationMin           Int       // Duration in minutes
+  activityType          String    // "walk", "run", "strength", "yoga", "sports", "cycling", "swimming", "other"
+  intensity             String    // "light", "moderate", "vigorous"
+  heartRateAvg          Int?
+  caloriesBurned        Float?
+  notes                 String?   @db.VarChar(500)
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  createdBy             String?
+  
+  @@index([userId, timestamp])
+}
+
+// Sleep entries
+model SleepEntry {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  date                  DateTime  // Date only (not timestamp)
+  bedtime               DateTime?
+  wakeTime              DateTime?
+  durationMin           Int?
+  qualityScore          Int?      // 1–10
+  notes                 String?   @db.VarChar(500)
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  
+  @@index([userId, date])
+  @@unique([userId, date])
+}
+
+// Pattern rules discovered by ML
+model PersonalRule {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  ruleText              String    @db.VarChar(1000)
+  discoveredDate        DateTime
+  efficacy              Float     // % of times accurate (0–1)
+  confidence            Float     @default(0.6) // ML confidence (0–1)
+  ruleType              String    // "food_trigger", "activity_impact", "stress_correlation", "sleep_correlation", etc.
+  
+  activeFlag            Boolean   @default(true)
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  
+  @@index([userId, activeFlag])
+  @@index([discoveredDate])
+}
+
+// Regime recommendations (user's daily plan)
+model Regime {
+  id                    String    @id @default(uuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name                  String    // "My Work Day Regime", "Weekend Routine", etc.
+  description           String?   @db.VarChar(1000)
+  
+  // Regime details (JSON for flexibility)
+  mealTimings           String?   @db.Text   // JSON: [{ time: "08:00", mealType: "breakfast", targetCarbs: 45 }, ...]
+  insulinSchedule       String?   @db.Text   // JSON: [{ time: "07:00", units: 10, type: "basal" }, ...]
+  activitySuggestions   String?   @db.Text   // JSON: [{ time: "18:00", activity: "walk", duration: 30 }, ...]
+  
+  isActive              Boolean   @default(false)
+  isAiSuggested         Boolean   @default(false) // True if AI-generated
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  createdBy             String?
+  
+  @@index([userId, isActive])
+}
+
+// Spike detection events (output from ML pipeline)
+model SpikeEvent {
+  id                    String    @id @default(uuid())
+  userId                String
+  
+  startTime             DateTime
+  peakTime              DateTime
+  endTime               DateTime
+  peakGlucose_mg_dl     Float
+  baselineGlucose_mg_dl Float
+  riseMagnitude_mg_dl   Float
+  riseDuration_min      Int
+  
+  spikeType             String    // "post_meal", "stress_likely", "dawn_effect", "exercise_rebound", "unknown"
+  confidence            Float     // 0–1, ML confidence score
+  
+  // Linked context
+  linkedFoodId          String?
+  linkedActivityId      String?
+  linkedInsulinId       String?
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  
+  @@index([userId, peakTime])
+  @@index([confidence])
+}
+
+// Daily insights (cached from ML pipeline)
+model DailyInsight {
+  id                    String    @id @default(uuid())
+  userId                String
+  date                  DateTime  // Date only
+  
+  totalSpikes           Int
+  avgGlucose_mg_dl      Float
+  timeInRange_pct       Float
+  glucoseVariability    Float
+  
+  // Recommendations (JSON)
+  recommendations       String    @db.Text // JSON array of { type, message, confidence }
+  
+  // Audit
+  generatedAt           DateTime  @default(now())
+  
+  @@index([userId, date])
+  @@unique([userId, date])
+}
+
+// Audit log for GDPR compliance
+model AuditLog {
+  id                    String    @id @default(uuid())
+  userId                String?
+  user                  User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  action                String    // "data_export", "profile_update", "cgm_token_refresh", "deletion_request", etc.
+  resourceType          String?   // "glucose_reading", "user_profile", etc.
+  resourceId            String?
+  oldValue              String?   @db.Text
+  newValue              String?   @db.Text
+  
+  ipAddress             String?
+  userAgent             String?
+  
+  // Audit
+  timestamp             DateTime  @default(now())
+  
+  @@index([userId, timestamp])
+  @@index([action])
+}
+
+// CGM tokens (encrypted storage)
+model CgmToken {
+  id                    String    @id @default(uuid())
+  userId                String    @unique
+  
+  accessTokenEncrypted  String    // AES-256 encrypted
+  refreshTokenEncrypted String?   // AES-256 encrypted, nullable for non-OAuth CGMs
+  
+  expiresAt             DateTime?
+  cgmBrand              String    // "dexcom_g7", "freestyle_libre_3", etc.
+  
+  // Audit
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  lastUsed              DateTime?
+  
+  @@index([userId])
+}

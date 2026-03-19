@@ -1,0 +1,74 @@
+version: '3.9'
+
+services:
+  # PostgreSQL with TimescaleDB extension for time-series data
+  postgres:
+    image: postgres:15-alpine
+    container_name: diabetic-ai-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-diabetic_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev_password}
+      POSTGRES_DB: ${DB_NAME:-diabetic_ai}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-timescaledb.sql:/docker-entrypoint-initdb.d/01-init-timescaledb.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-diabetic_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - diabetic-ai-network
+
+  # Node.js Backend API Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: diabetic-ai-backend
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-diabetic_user}:${DB_PASSWORD:-dev_password}@postgres:5432/${DB_NAME:-diabetic_ai}
+      NODE_ENV: development
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:19006,http://localhost:19000
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/prisma:/app/prisma
+      - /app/node_modules
+    command: npm run dev
+    networks:
+      - diabetic-ai-network
+
+  # Redis for session storage and caching (optional, Phase 2)
+  redis:
+    image: redis:7-alpine
+    container_name: diabetic-ai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - diabetic-ai-network
+    # Comment out for Phase 1 if Redis not needed yet
+    profiles:
+      - optional
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  diabetic-ai-network:
+    driver: bridge

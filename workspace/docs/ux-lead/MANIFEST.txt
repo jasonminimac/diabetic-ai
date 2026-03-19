@@ -1,0 +1,405 @@
+================================================================================
+DIABETIC AI — PHASE 1 UX DELIVERABLES MANIFEST
+================================================================================
+
+Completion Date: 2026-03-17
+Owner: Data & UX Lead
+Status: ✅ COMPLETE & READY FOR ENGINEERING HANDOFF
+
+================================================================================
+DELIVERABLES SUMMARY
+================================================================================
+
+Total Size: 151 KB (7 markdown + 1 manifest)
+Format: Markdown + ASCII wireframes
+Scope: Phase 1 MVP (Weeks 1-12)
+
+FILES CREATED:
+─────────────────────────────────────────────────────────────────────────────
+
+1. README.md (10.7 KB)
+   - Quick navigation guide
+   - Document index & statistics
+   - Next steps checklist
+   - Collaboration points
+
+2. 00-SUMMARY.md (14 KB)
+   ✓ Executive overview of all Phase 1 deliverables
+   ✓ Key design decisions & rationale
+   ✓ Data flow (end-to-end)
+   ✓ Collaboration points with other teams
+   ✓ Success criteria (Phase 1, 2, 3)
+   ✓ Questions for engineers
+   → Read this first for complete picture
+
+3. personas/01-PERSONAS.md (9.3 KB)
+   ✓ 5 detailed personas (Type 1, Type 2, newly diagnosed, elderly, athlete)
+   ✓ Pain points & needs per persona
+   ✓ Cross-persona insights table
+   ✓ Validation plan & research sources
+   → For product team, marketing, user research
+
+4. journeys/01-USER_JOURNEYS.md (25 KB)
+   ✓ 3 detailed user journeys (Alex, Maria, Jordan)
+   ✓ Stage-by-stage flows (7 stages per journey)
+   ✓ Acceptance criteria & pain points
+   ✓ Emotion arcs & retention hooks
+   ✓ Cross-journey timing & insights
+   → For PMs, engineers (understand flows), designers (screen sequence)
+
+5. wireframes/01-WIREFRAMES_AND_SPECS.md (35 KB)
+   ✓ 5 primary screens with ASCII wireframes
+   ✓ Detailed specs for each screen/element
+   ✓ Interaction patterns (tap, swipe, keyboard)
+   ✓ Accessibility requirements built-in
+   ✓ Navigation architecture (bottom tab bar)
+   ✓ Dark mode design system
+   ✓ Figma mockup plan & component list
+   → For UI/UX designers (create Figma mockups), frontend engineers
+
+6. data-schema/01-DATA_SCHEMA_V1.md (19 KB)
+   ✓ 11 core entities (User, GlucoseReading, InsulinEvent, FoodEntry, etc.)
+   ✓ Entity relationships & cardinality
+   ✓ Field definitions & data types
+   ✓ Validation rules (20+ rules)
+   ✓ API surface area (10+ endpoints)
+   ✓ Phase 1 scope vs Phase 2 deferrals
+   ✓ Implementation notes (encryption, indexes, backups)
+   → For MVP Engineer (build backend), ML Engineer, database architect
+
+7. specs/01-FEATURE_SPECS_PHASE1.md (19 KB)
+   ✓ 16 Phase 1 user stories (organized by feature)
+   ✓ Detailed acceptance criteria per story
+   ✓ Task dependencies & effort estimates
+   ✓ Phase 2 candidate features (10+ features)
+   ✓ Feature prioritization matrix
+   ✓ Known constraints & trade-offs (insurance, clinician, ML)
+   ✓ Success metrics (engagement, quality, accessibility)
+   ✓ Pre-release acceptance criteria
+   → For PMs (roadmap), engineers (sprint planning), project managers
+
+8. accessibility/01-ACCESSIBILITY_CHECKLIST.md (20 KB)
+   ✓ WCAG 2.1 AA requirements (all 4 principles)
+   ✓ Requirements per screen & interaction
+   ✓ Testing & validation plan (automated + manual + user)
+   ✓ Specific test cases (screen reader, keyboard, contrast)
+   ✓ Critical bugs (block release), major, minor severities
+   ✓ Before/after code examples
+   ✓ Tool recommendations & resources
+   ✓ Pre-beta accessibility checklist (14 items)
+   → For accessibility specialist, QA, frontend engineers
+
+================================================================================
+KEY DELIVERABLES BREAKDOWN
+================================================================================
+
+USER RESEARCH:
+  ✓ 5 detailed personas (grounded in real pain points)
+  ✓ 3 user journey maps (sign-up → logging → first insight)
+  ✓ Cross-persona insights & prioritization
+  ✓ Validation plan (recruit real users for testing)
+
+PRODUCT DESIGN:
+  ✓ 5 wireframed screens (Dashboard, Log, Insights, Settings, Onboarding)
+  ✓ Detailed interaction specs (tap, swipe, keyboard navigation)
+  ✓ Navigation architecture (bottom tab bar, modal flows)
+  ✓ Dark mode design system
+
+DATA & ENGINEERING:
+  ✓ Data schema v1 (11 entities, relationships, validation)
+  ✓ API surface area (10+ endpoints for logging, dashboard, insights)
+  ✓ Validation rules (20+ rules for data integrity)
+  ✓ Implementation notes (encryption, indexing, backups)
+
+PRODUCT ROADMAP:
+  ✓ 16 Phase 1 user stories (account, logging, dashboard, insights, settings)
+  ✓ Feature prioritization (P0, P1, P2)
+  ✓ Phase 2 candidate features (10+)
+  ✓ Phase 3 vision (scale, monetization)
+  ✓ Known constraints (no insurance, clinician, advanced ML in P1)
+
+ACCESSIBILITY:
+  ✓ WCAG 2.1 AA compliance requirements
+  ✓ Testing & validation plan
+  ✓ Critical bugs list (block release)
+  ✓ Before/after code examples
+
+================================================================================
+PHASE 1 SCOPE (WHAT SHIPS)
+================================================================================
+
+ACCOUNT & ONBOARDING (3 User Stories):
+  ✓ Sign-up with email/password (or Apple ID)
+  ✓ Configure medical profile (insulin, CGM, target glucose)
+  ✓ Dexcom OAuth authorization (secure API integration)
+
+LOGGING (5 User Stories):
+  ✓ Quick-log food (search, carb adjustment, confidence)
+  ✓ Manual glucose entry (for non-CGM users)
+  ✓ Quick-log insulin (bolus/correction, pump-synced)
+  ✓ Quick-log activity (type, duration, intensity)
+  ✓ Quick-log sleep (bedtime, wake time, quality)
+
+DASHBOARD & VISUALIZATION (2 User Stories):
+  ✓ Dashboard overview (glucose + 7-day chart + stats)
+  ✓ Latest insight card (headline + suggestion)
+
+INSIGHTS & PATTERN DISCOVERY (3 User Stories):
+  ✓ Generate first insight (after 7 days, confidence ≥ 60%)
+  ✓ View insight details & evidence (5+ supporting events)
+  ✓ User feedback on insights (accuracy, relevance)
+
+SETTINGS & CONFIGURATION (3 User Stories):
+  ✓ Update medical settings (insulin type, target glucose, CGM brand)
+  ✓ Notification preferences (alerts, quiet hours, digest frequency)
+  ✓ Privacy & data settings (retention, analytics opt-in, data export)
+
+SUCCESS CRITERIA:
+  • Onboarding < 5 min to first log
+  • Quick-log < 15 sec per entry
+  • First insight by Day 5 (80% of users)
+  • Dashboard load < 1 second
+  • Retention (Day 7) > 60%
+  • WCAG 2.1 AA compliance verified
+
+================================================================================
+WHAT'S DEFERRED TO PHASE 2+
+================================================================================
+
+• Barcode scanning (too complex for MVP)
+• Voice logging (NLP required)
+• Photo recognition (CV model required)
+• Wearable sync (Fitbit, Apple Watch, Garmin)
+• Advanced ML (A1C prediction, hypo risk alerts)
+• Community features (peer sharing, success stories)
+• Pump API integration (Medtronic, Tandem)
+• Clinician dashboard (separate HIPAA track)
+• Insurance/payment integration (regulatory complexity)
+• Multiple languages (Phase 3)
+
+Rationale: Ship core fast (logging + insights) → validate with users → expand.
+
+================================================================================
+NEXT STEPS FOR ORCHESTRATOR
+================================================================================
+
+IMMEDIATE (This Week):
+  1. Share documents with MVP Engineer → Schema review & approval
+  2. Share documents with ML Engineer → Insight algorithm requirements
+  3. Design team starts Figma mockups from wireframes
+  4. Schedule team sync for alignment
+
+SHORT-TERM (Weeks 2-4):
+  1. User research: Schedule 2-3 persona interviews
+  2. Design iteration: Refine based on feedback
+  3. Sprint planning: Break Phase 1 stories into sprints
+  4. Beta recruitment: Identify 5-20 users per persona
+
+IMPLEMENTATION (Weeks 5-12):
+  1. MVP Engineer: Build backend, API, database
+  2. UX: Create Figma mockups, interaction specs
+  3. ML Engineer: Implement insight generation
+  4. QA: Test Phase 1 features as they ship
+  5. Weekly design syncs (UX ↔ Engineering)
+
+PRE-LAUNCH (Weeks 11-12):
+  1. Full accessibility audit (WCAG 2.1 AA)
+  2. Beta user onboarding
+  3. Soft launch (private app store link)
+  4. Feedback collection & iteration
+
+================================================================================
+ACCESSIBILITY COMMITMENT
+================================================================================
+
+WCAG 2.1 LEVEL AA is Phase 1 requirement (not Phase 2).
+
+Target Users:
+  • Type 1 & Type 2 diabetes users
+  • Low vision users (large text, high contrast)
+  • Users with arthritis (large touch targets, keyboard nav)
+  • Elderly users (70+, low tech comfort)
+  → ~40% of target users likely have vision/mobility issues
+
+Testing Plan:
+  ✓ Automated: axe DevTools, WAVE, Lighthouse
+  ✓ Manual: Keyboard nav, screen readers (VoiceOver, TalkBack)
+  ✓ User testing: Recruit 1-2 blind, 1-2 arthritis, 1-2 elderly users
+
+Critical Requirements:
+  • Screen reader support (VoiceOver, TalkBack)
+  • Keyboard navigation (Tab, Arrow keys, Enter)
+  • Text contrast ≥ 4.5:1 (AA standard)
+  • Large text support (18px+)
+  • Focus visible on all interactive elements
+  • No keyboard traps
+  • Semantic HTML (no divs as buttons)
+
+================================================================================
+COLLABORATION REQUIREMENTS
+================================================================================
+
+MVP ENGINEER (Data Schema & Backend):
+  → Review data schema (11 entities, relationships, validation)
+  → Define API endpoints (logging, dashboard, insights)
+  → Implement Dexcom OAuth
+  → Build database (PostgreSQL recommended)
+  → Set up deployment & backups
+
+ML ENGINEER (Insight Generation):
+  → Define correlation algorithm (food↔glucose, activity↔glucose, sleep↔glucose)
+  → Set confidence threshold (recommend 60% for Phase 1)
+  → Implement feature engineering
+  → Define model retraining schedule
+  → Test with real user data
+
+DESIGN TEAM (Figma Mockups):
+  → Create high-fidelity mockups from wireframes
+  → Build design system (colors, typography, components)
+  → Iterate based on user feedback
+  → Coordinate accessibility specs
+
+QA (Testing & Accessibility):
+  → Test Phase 1 features against specs
+  → Screen reader testing (VoiceOver, TalkBack)
+  → Keyboard navigation testing
+  → Accessibility audit (WCAG 2.1 AA)
+  → User testing with disabled testers
+
+PRODUCT / CEO (Roadmap & Users):
+  → Validate personas with real users (2-3 per type)
+  → Confirm feature scope & prioritization
+  → Recruit beta users (5-20 per persona)
+  → Define success metrics
+
+================================================================================
+DOCUMENT QUALITY CHECKLIST
+================================================================================
+
+Personas:
+  ✓ 5 detailed personas with real pain points
+  ✓ Cross-persona comparison table
+  ✓ Research sources & validation plan
+
+Journeys:
+  ✓ 3 complete user journeys (7 stages each)
+  ✓ Acceptance criteria for each stage
+  ✓ Emotion arcs & retention hooks
+  ✓ Cross-journey insights
+
+Wireframes:
+  ✓ 5 screens with ASCII wireframes
+  ✓ Detailed interaction specs
+  ✓ Accessibility requirements built-in
+  ✓ Component specs (button states, focus indicators)
+
+Data Schema:
+  ✓ 11 entities with field definitions
+  ✓ Relationships & cardinality
+  ✓ Validation rules (20+ rules)
+  ✓ API surface area
+  ✓ Phase 1 scope & deferrals
+
+Feature Specs:
+  ✓ 16 user stories with acceptance criteria
+  ✓ Task dependencies
+  ✓ Feature prioritization matrix
+  ✓ Known constraints
+  ✓ Success metrics
+
+Accessibility:
+  ✓ WCAG 2.1 AA requirements
+  ✓ Testing plan (automated + manual + user)
+  ✓ Critical bugs list
+  ✓ Before/after examples
+
+================================================================================
+QUESTIONS FOR TEAMS
+================================================================================
+
+MVP ENGINEER:
+  1. Database: PostgreSQL or MongoDB?
+  2. API Framework: Django, FastAPI, Node.js?
+  3. Mobile: React Native or native iOS/Android?
+  4. Auth: JWT or session-based?
+  5. Any schema changes recommended?
+
+ML ENGINEER:
+  1. How many logs needed for first insight? (we suggest 7 days + 10+ logs)
+  2. Confidence threshold: 60%+ or higher?
+  3. Which signals matter most (carbs, timing, stress, sleep, activity)?
+  4. How to measure "is this insight useful"?
+  5. Can we predict A1C from glucose patterns?
+
+DESIGN TEAM:
+  1. Timeline for Figma mockups?
+  2. Design system (components, colors, typography)?
+  3. Prototype for user testing needed?
+  4. Accessibility review by specialist?
+
+QA:
+  1. User testing setup (recruit users, moderate sessions)?
+  2. Screen reader equipment available (iOS, Android)?
+  3. Automated testing (axe, WAVE)?
+  4. Accessibility specialist on team?
+
+================================================================================
+SUCCESS DEFINITION
+================================================================================
+
+PHASE 1 (MVP, Weeks 1-12):
+  ✓ 5+ beta users onboarded
+  ✓ 80% onboarded to first log (< 5 min)
+  ✓ 60% return by Day 7
+  ✓ First insight for 80% of users by Day 5
+  ✓ WCAG 2.1 AA compliance verified
+  ✓ Data schema working end-to-end
+  ✓ MVP Engineer & ML Engineer sign-off
+
+PHASE 2 (Enhancement, Weeks 13-24):
+  ✓ 50+ active users
+  ✓ 40% monthly retention
+  ✓ User-reported insight accuracy > 80%
+  ✓ Advanced ML features (A1C prediction, hypo alerts)
+  ✓ Wearable integrations
+  ✓ Advanced analytics dashboard
+
+PHASE 3 (Scale, Months 6-12):
+  ✓ 1000+ active users
+  ✓ 30% monthly retention
+  ✓ Clinician partnership pilots
+  ✓ Insurance integration pilots
+  ✓ International expansion
+
+================================================================================
+DOCUMENT LOCATIONS
+================================================================================
+
+All files located at:
+  /Users/Shared/.openclaw-shared/company/floors/diabetic-ai/workspace/docs/ux-lead/
+
+Structure:
+  ├── README.md (THIS FILE INDEX)
+  ├── 00-SUMMARY.md (Executive overview)
+  ├── personas/01-PERSONAS.md
+  ├── journeys/01-USER_JOURNEYS.md
+  ├── wireframes/01-WIREFRAMES_AND_SPECS.md
+  ├── data-schema/01-DATA_SCHEMA_V1.md
+  ├── specs/01-FEATURE_SPECS_PHASE1.md
+  ├── accessibility/01-ACCESSIBILITY_CHECKLIST.md
+  └── MANIFEST.txt (this file)
+
+================================================================================
+SIGN-OFF
+================================================================================
+
+Completed by: Data & UX Lead
+Date: 2026-03-17
+Status: ✅ COMPLETE & READY FOR ENGINEERING HANDOFF
+
+Next Review: MVP Engineer (data schema approval)
+Next Step: Schedule team kickoff & sprint planning
+
+================================================================================
+END OF MANIFEST
+================================================================================

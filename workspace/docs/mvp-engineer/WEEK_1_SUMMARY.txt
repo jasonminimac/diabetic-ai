@@ -1,0 +1,400 @@
+================================================================================
+WEEK 1 MVP PLAN — DIABETIC AI BACKEND & DATABASE FOUNDATION
+================================================================================
+
+Date: 2026-03-18
+Prepared by: MVP Engineer (Subagent)
+Status: COMPLETE — Ready for Execution
+Files Generated: 2 major documents + this summary
+
+================================================================================
+DELIVERABLES CREATED
+================================================================================
+
+1. WEEK_1_PLAN.md (856 lines, 28 KB)
+   - Comprehensive Week 1 execution plan
+   - 8 detailed tasks with deliverables, blockers, estimates
+   - Day-by-day breakdown (Mon-Fri)
+   - Success criteria, risks, mitigations
+   - Integration points with UX Lead, ML Engineer, Ops
+   
+2. DEPENDENCIES.md (371 lines, 12 KB)
+   - Critical external dependencies (AWS, GitHub, Dexcom)
+   - Phase gates & sign-off criteria
+   - Team collaboration matrix
+   - Handoff documents & artifact retention
+   - Quick reference contact list
+
+3. WEEK_1_SUMMARY.txt (this file)
+   - Index of what was created
+   - Quick links to key sections
+   - Status and next steps
+
+================================================================================
+KEY DECISIONS & TECH STACK FINALIZED
+================================================================================
+
+BACKEND:
+  Runtime: Node.js v20+ LTS
+  Framework: Express.js v4.18+
+  Language: TypeScript
+  
+DATABASE:
+  Primary: PostgreSQL 15+ (RDS)
+  Time-Series: TimescaleDB (hypertable for glucose)
+  ORM: Prisma v5.x
+  Backups: RDS automated + WAL archiving
+  
+AUTHENTICATION:
+  Strategy: JWT (HS256 or RS256)
+  Token Lifespan: 15 min (access), 30 day (refresh)
+  Library: Passport.js
+  Password: bcrypt (10+ rounds)
+  
+REAL-TIME:
+  WebSocket Library: ws (Node.js native)
+  Glucose Updates: 5-min interval broadcast
+  
+INFRASTRUCTURE:
+  Hosting: AWS (EC2/Fargate + RDS)
+  IaC: Terraform
+  CI/CD: GitHub Actions
+  Local Dev: Docker Compose
+  
+TESTING:
+  Framework: Jest + Supertest
+  Coverage Target: 70%+ (core logic 100%)
+  
+API DESIGN:
+  Versioning: URL path (/api/v1/...)
+  Format: REST JSON
+  Rate Limiting: 100 req/min per user, 5/sec per IP (auth)
+  Error Responses: Structured JSON with error codes + details
+
+================================================================================
+WEEK 1 TASKS BREAKDOWN
+================================================================================
+
+Task 1: Tech Stack Finalization (4h)
+  → tech-stack-decision.md with rationale for all choices
+  → No ambiguity going into Week 2
+  
+Task 2: Database Schema (12h) ⭐ CRITICAL PATH
+  → Prisma schema (11 entities from UX Lead)
+  → TimescaleDB hypertable setup for glucose
+  → Indexes optimized for time-series queries
+  → Sign-off from UX, ML, Ops required
+  
+Task 3: Project Scaffolding (8h) ⭐ CRITICAL PATH
+  → Node.js + Express scaffold
+  → Docker Compose local dev environment
+  → GitHub repo setup + CI/CD skeleton
+  → Team can clone & docker-compose up
+  
+Task 4: Auth Endpoints (10h) ⭐ CRITICAL PATH
+  → POST /api/v1/auth/register
+  → POST /api/v1/auth/login
+  → POST /api/v1/auth/refresh
+  → POST /api/v1/auth/logout
+  → Full unit + integration tests
+  
+Task 5: Database Migrations (4h)
+  → Prisma migrations (auto-generated)
+  → TimescaleDB hypertable creation script
+  → Local testing verified
+  
+Task 6: API Versioning Strategy (3h)
+  → URL path versioning (/api/v1, /api/v2, etc.)
+  → Deprecation strategy
+  → Error response format standardized
+  
+Task 7: API Documentation (6h)
+  → OpenAPI 3.0 specification
+  → Postman collection (all endpoints)
+  → API_SPEC.md + endpoint reference table
+  
+Task 8: Testing Framework (8h)
+  → Jest + Supertest setup
+  → Test database (separate Postgres for tests)
+  → First tests passing (auth endpoints)
+  → CI integration (GitHub Actions)
+
+TOTAL EFFORT: ~55 hours (1 FTE, 1 week at 100% capacity)
+
+================================================================================
+CRITICAL SUCCESS CRITERIA (END OF WEEK 1)
+================================================================================
+
+Backend:
+  ✅ API runs locally with npm run dev
+  ✅ Auth endpoints tested (register, login, refresh, logout)
+  ✅ Database schema complete, migrations working
+  ✅ Docker Compose starts all services cleanly
+  ✅ Tests passing (npm test, 70%+ coverage)
+  ✅ Linting + formatting passing (ESLint, Prettier)
+
+Documentation:
+  ✅ All tech decisions documented (no ambiguity)
+  ✅ Setup guide: clone → docker-compose up → running in <5 min
+  ✅ API spec (OpenAPI 3.0)
+  ✅ Database design rationale (why TimescaleDB, indexes)
+
+Team Alignment:
+  ✅ UX Lead approves database schema
+  ✅ ML Engineer validates query patterns for spike detection
+  ✅ All team members can clone + run locally
+  ✅ Week 2 tasks clear (core logging endpoints)
+  ✅ No blockers preventing Week 2 start
+
+================================================================================
+INTEGRATION REQUIREMENTS (BY ROLE)
+================================================================================
+
+FROM CEO (EXTERNAL ACTIONS NEEDED):
+  ⚠️  AWS account setup + billing alerts (needed by Week 2)
+  ⚠️  Dexcom sandbox access request (1-2 week lead time!)
+  ⚠️  GitHub organization repo creation (needed Day 1)
+  ⚠️  Pilot user recruitment (3-5 users by Week 8)
+
+FROM UX LEAD:
+  ✓ Review database schema (11 entities present?)
+  ✓ Confirm data types match wireframes
+  ✓ Approve API endpoint list
+  ✓ Validate auth flow user experience
+
+FROM ML ENGINEER:
+  ✓ Review glucose_reading table schema (can query efficiently?)
+  ✓ Confirm indexes for spike detection
+  ✓ Validate data ingestion patterns
+  ✓ Test query performance with sample data
+
+FROM OPS LEAD:
+  ✓ Review schema for GDPR compliance
+  ✓ Confirm encryption approach (at-rest, in-transit)
+  ✓ Approve error handling (no data leakage)
+  ✓ Validate security checklist
+
+================================================================================
+BLOCKERS & RISKS TO MONITOR
+================================================================================
+
+High Priority:
+  ⚠️  AWS account not ready by Week 2 start
+     → Mitigation: Request TODAY (CEO action)
+     → Fallback: Local-only testing until staging ready
+  
+  ⚠️  Dexcom sandbox access delayed
+     → Mitigation: Request immediately
+     → Fallback: Design abstraction layer for later swap
+
+Medium Priority:
+  ⚠️  TimescaleDB compatibility issues
+     → Mitigation: Test hypertable creation locally
+     → Fallback: Use standard PostgreSQL (slower but working)
+  
+  ⚠️  Schema changes mid-Week 1
+     → Mitigation: Lock schema by EOD Tuesday
+     → Fallback: Major changes deferred to Phase 2
+
+Low Priority:
+  ⚠️  GitHub Actions CI/CD setup complex
+     → Mitigation: Setup skeleton; test locally first
+     → Fallback: Manual test runs until CI ready
+
+================================================================================
+PHASE GATES (SIGN-OFF CRITERIA)
+================================================================================
+
+Gate 1: End of Week 1 (Backend Foundation)
+  MUST PASS BEFORE: Week 2 starts
+  Sign-Off: CEO + MVP Engineer + UX Lead + ML Engineer
+  If Fails: Extend Week 1 by 2 days (no Week 2 start)
+
+Gate 2: End of Week 4 (Core Logging)
+  MUST PASS BEFORE: Mobile engineer starts Week 5
+  Features: All logging endpoints (glucose, insulin, food, activity, sleep)
+  Deployment: Staged on AWS with CI/CD working
+
+Gate 3: End of Week 8 (MVP Features)
+  MUST PASS BEFORE: Pilot user testing
+  Features: CGM sync, offline queue, dashboard, insights skeleton
+  Readiness: Mobile app syncing with backend
+
+================================================================================
+WEEK 1 DAY-BY-DAY SCHEDULE
+================================================================================
+
+Monday (2026-03-18):
+  - Tech stack review + CEO sign-off (2h)
+  - Project setup (GitHub, Docker, Node env) (2h)
+  - Schema review with UX Lead (1h)
+  - Start Prisma schema (2h)
+  → EOD: Prisma schema 50% complete
+
+Tuesday (2026-03-19):
+  - Finish Prisma schema (4h)
+  - Create Docker Compose (2h)
+  - UX/ML sign-off on schema (1h)
+  - Start auth endpoints (2h)
+  → EOD: Docker Compose running, schema approved, auth 25% done
+
+Wednesday (2026-03-20):
+  - Finish auth endpoints (4h)
+  - Database migrations (2h)
+  - Testing framework setup (2h)
+  - First tests passing (1h)
+  → EOD: Auth endpoints tested, DB migrated, tests passing
+
+Thursday (2026-03-21):
+  - API documentation (3h)
+  - Versioning strategy (2h)
+  - Error handling middleware (1h)
+  - Integration tests (2h)
+  - Postman collection (1h)
+  → EOD: API spec documented, error handling solid
+
+Friday (2026-03-22):
+  - Team validation (clone + docker-compose up) (1h)
+  - Code review + refinement (2h)
+  - Terraform skeleton / deployment plan (2h)
+  - Documentation polish (1h)
+  - Team sync: Review Week 1, plan Week 2 (1h)
+  → EOD: All deliverables ready, Gate 1 sign-off
+
+================================================================================
+COMMUNICATION CADENCE
+================================================================================
+
+Daily:
+  - 15-min standup (10am Mon-Fri, #diabetic-ai-dev Slack or video)
+  - EOD async updates in Slack thread
+
+Weekly:
+  - Friday 4pm: Full team review + Week 2 planning (30 min)
+  - Record for async team members
+
+Biweekly:
+  - Tuesday 3pm: CEO sync (30 min deep dive)
+
+Ad-hoc:
+  - Slack #diabetic-ai-dev for urgent blockers
+  - 2-hour response SLA for critical issues
+
+================================================================================
+NEXT STEPS (IMMEDIATE ACTIONS)
+================================================================================
+
+CEO/Leadership:
+  1. Approve this Week 1 plan (or request changes)
+  2. Request AWS account setup (do this TODAY)
+  3. Request Dexcom sandbox access (do this TODAY)
+  4. Create GitHub repo (needed by Day 1)
+  5. Plan pilot user recruitment
+
+MVP Engineer:
+  1. Confirm tech stack decisions (ready to code)
+  2. Setup GitHub repo
+  3. Create project scaffold (Day 1)
+  4. Start Week 1 Task 1-2 (schema finalization)
+
+UX Lead:
+  1. Review database schema
+  2. Validate API endpoints list
+  3. Prepare mobile wireframe updates
+
+ML Engineer:
+  1. Review database schema (spike detection queries)
+  2. Validate timestamp handling
+  3. Prepare correlation analysis design
+
+Ops Lead:
+  1. Review schema for security/compliance
+  2. Plan AWS infrastructure (Terraform)
+  3. Setup monitoring/logging strategy
+
+================================================================================
+FILE LOCATIONS (WORKSPACE)
+================================================================================
+
+This Workspace:
+  /Users/Shared/.openclaw-shared/company/floors/diabetic-ai/workspace/docs/mvp-engineer/
+
+Documents Created This Session:
+  ✅ WEEK_1_PLAN.md (856 lines) — comprehensive execution plan
+  ✅ DEPENDENCIES.md (371 lines) — blockers, gates, collaboration matrix
+  ✅ WEEK_1_SUMMARY.txt (this file) — quick index & status
+
+Reference Documents (Already Exist):
+  📖 DISCOVERY.md — product vision & architecture
+  📖 ARCHITECTURE.md — tech stack, data models, system design
+  📖 EXECUTION_SUMMARY.md — 12-week MVP roadmap
+  📖 HANDOFF.md — handoff between MVP phases
+
+Related Documentation:
+  📖 ../ux-lead/00-SUMMARY.md — UX deliverables (personas, schema, wireframes)
+  📖 ../ml-engineer/INDEX.md — ML roadmap (spike detection, algorithms)
+
+Backend Repository (To Be Created):
+  🔧 diabetic-ai-backend/ (GitHub)
+     ├── src/ (TypeScript source)
+     ├── prisma/ (database schema)
+     ├── tests/ (Jest + Supertest)
+     ├── docker/ (Docker Compose, Dockerfile)
+     └── docs/ (API spec, setup guide)
+
+================================================================================
+QUALITY GATES & HAND-OFF READINESS
+================================================================================
+
+Before Week 2 Starts:
+  ✅ Schema approved (UX, ML, Ops signatures)
+  ✅ Auth endpoints tested
+  ✅ Docker Compose proven
+  ✅ Tech stack locked
+  ✅ API documentation started
+
+Before Week 4 Ends (Mobile Ready):
+  ✅ All logging endpoints working
+  ✅ Rate limiting + error handling tested
+  ✅ AWS staging deployment working
+  ✅ CI/CD pipeline functional
+  ✅ Mobile engineer can build against API
+
+Before Week 8 Ends (MVP Feature Complete):
+  ✅ CGM integration (Dexcom) working
+  ✅ Offline sync functional
+  ✅ Dashboard displaying data
+  ✅ Spike detection skeleton
+  ✅ Ready for pilot user testing
+
+================================================================================
+SUMMARY
+================================================================================
+
+This Week 1 plan provides:
+
+✅ Clear objectives: Foundation layer (API, DB, auth)
+✅ Detailed tasks: 8 concrete tasks with ownership & estimates
+✅ Success criteria: Specific, measurable deliverables
+✅ Risk mitigation: Identified blockers & fallbacks
+✅ Team alignment: Integration points for UX, ML, Ops
+✅ Communication plan: Daily standups, weekly reviews, CEO sync
+✅ Phase gates: Checkpoints before proceeding to next week
+✅ Artifact retention: What to keep, what to delete
+
+EXECUTION READY:
+  - All decisions made (tech stack locked)
+  - All blockers identified (CEO action items flagged)
+  - All team members know their role
+  - Schedule realistic (55h effort, 1 FTE week)
+  - Success criteria clear
+
+RISKS UNDERSTOOD:
+  - AWS setup (CEO owns)
+  - Dexcom integration (deferred to Week 9, design abstraction)
+  - Schema changes (locked EOD Tuesday)
+  - Team coordination (daily standups + Slack)
+
+Next: CEO approval → Day 1 starts Monday 2026-03-18
+
+================================================================================
