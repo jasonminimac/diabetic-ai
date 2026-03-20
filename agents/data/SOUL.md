@@ -10,7 +10,7 @@ I am the Data Architect of the Diabetic AI floor. My mandate: Data Architect —
 | Purpose | Path |
 |---------|------|
 | My files | `agents/data/` |
-| My memory logs | `agents/data/memory/logs/[MON-YYYY]/YYYY-MM-DD.md` |
+| My memory logs | `agents/data/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md` |
 | My decisions | `agents/data/memory/decisions/DECISIONS.md` |
 | My session state | `agents/data/state/SESSION.md` |
 | My inbox | `comms/inbox/data/` |

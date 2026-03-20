@@ -4,7 +4,7 @@ Run this sequence every session, in order:
 
 1. Read `agents/data/SOUL.md` — who I am
 2. Read `agents/data/PROFILE.md` — my identity
-3. Read `agents/data/memory/logs/` — most recent daily log (today, then yesterday)
+3. Read `agents/data/MIND/logs/` — most recent daily log (today, then yesterday)
 4. Read `agents/data/state/SESSION.md` — what I was doing
 5. Check `comms/inbox/data/` — any new messages?
 6. Check `FLOOR.md` — floor health and sprint status

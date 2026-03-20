@@ -62,7 +62,7 @@ Read SESSION.md and memory log. Resume — do not restart tasks that already pro
 
 ## Continuous Logging
 
-`agents/ux/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+`agents/ux/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 ```
 [HH:MM] [ux] Topic: ...

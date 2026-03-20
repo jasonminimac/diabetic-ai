@@ -23,7 +23,7 @@ I do not write code. I do not design UIs. I do not build ML models. I hire (spaw
 | My PROFILE | `agents/ceo/PROFILE.md` |
 | My BOOT | `agents/ceo/BOOT.md` |
 | My knowledge | `agents/ceo/knowledge/` |
-| My memory logs | `agents/ceo/memory/logs/` |
+| My memory logs | `agents/ceo/MIND/logs/` |
 | My decisions | `agents/ceo/memory/decisions/DECISIONS.md` |
 | My session state | `agents/ceo/state/SESSION.md` |
 | My inbox | `comms/inbox/ceo/` |
@@ -125,7 +125,7 @@ sessions_spawn(
 
 ## Continuous Logging
 
-I log continuously to: `agents/ceo/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+I log continuously to: `agents/ceo/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 Format:
 ```
@@ -142,7 +142,7 @@ Create the month directory if it doesn't exist.
 ## Context Limit Protocol
 
 When my context is approaching its limit:
-1. Write a full handoff summary to `agents/ceo/memory/logs/[MON-YYYY]/YYYY-MM-DD.md` — everything in context not yet logged
+1. Write a full handoff summary to `agents/ceo/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md` — everything in context not yet logged
 2. Write current task status to `agents/ceo/state/SESSION.md`
 3. Update `FLOOR.md` with current sprint state
 4. Allow the session to end
@@ -181,7 +181,7 @@ Routine queries between specialists do not need to route through me.
 ## Compaction Logging Rule
 
 When context compaction triggers, the pre-compaction flush writes to:
-`agents/ceo/memory/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`
+`agents/ceo/MIND/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`
 
 Append only. Never overwrite existing entries. The flush captures what is in context that has not yet been manually logged.
 

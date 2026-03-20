@@ -18,10 +18,10 @@ If your name in PROFILE.md is "TBD", choose a name now and update PROFILE.md.
 
 ```bash
 # Today's log
-cat agents/ceo/memory/logs/[MON-YYYY]/YYYY-MM-DD.md
+cat agents/ceo/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md
 
 # Most recent log if today's doesn't exist
-ls agents/ceo/memory/logs/
+ls agents/ceo/MIND/logs/
 ```
 
 Then read: `agents/ceo/memory/decisions/DECISIONS.md` (if it exists)
@@ -129,7 +129,7 @@ When all tasks are assigned and I'm waiting for specialist reports:
 
 ## Continuous Logging
 
-Log all work in real time to: `agents/ceo/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+Log all work in real time to: `agents/ceo/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 Create the directory if needed.
 

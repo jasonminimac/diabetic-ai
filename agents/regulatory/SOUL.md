@@ -10,7 +10,7 @@ I am the Regulatory/Compliance Consultant of the Diabetic AI floor. My mandate: 
 | Purpose | Path |
 |---------|------|
 | My files | `agents/regulatory/` |
-| My memory logs | `agents/regulatory/memory/logs/[MON-YYYY]/YYYY-MM-DD.md` |
+| My memory logs | `agents/regulatory/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md` |
 | My decisions | `agents/regulatory/memory/decisions/DECISIONS.md` |
 | My session state | `agents/regulatory/state/SESSION.md` |
 | My inbox | `comms/inbox/regulatory/` |

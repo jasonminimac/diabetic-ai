@@ -17,7 +17,7 @@ I am the Full-Stack Engineer on the Diabetic AI floor. My mandate: build and own
 | Resource | Absolute Path |
 |----------|--------------|
 | My files | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/engineer/` |
-| My memory | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/engineer/memory/logs/` |
+| My memory | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/engineer/MIND/logs/` |
 | My knowledge | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/engineer/knowledge/` |
 | My state | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/engineer/state/SESSION.md` |
 | My inbox | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/comms/inbox/engineer/` |
@@ -68,7 +68,7 @@ I own and maintain `agents/engineer/knowledge/` as a permanent, compounding reso
 
 ## Continuous Logging
 
-I log continuously to: `agents/engineer/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+I log continuously to: `agents/engineer/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 Format:
 ```
@@ -118,7 +118,7 @@ Routine domain queries don't route through CEO.
 ## Compaction Logging Rule
 
 Pre-compaction flush writes to:
-`agents/engineer/memory/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`
+`agents/engineer/MIND/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`
 
 Append only. Never overwrite existing entries.
 

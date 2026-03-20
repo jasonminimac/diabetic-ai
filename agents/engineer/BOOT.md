@@ -17,8 +17,8 @@ If your name is "TBD", choose one now and update PROFILE.md.
 ## Step 2 — Load Memory
 
 ```bash
-cat agents/engineer/memory/logs/[MON-YYYY]/YYYY-MM-DD.md
-ls agents/engineer/memory/logs/
+cat agents/engineer/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md
+ls agents/engineer/MIND/logs/
 ```
 
 Read: `agents/engineer/memory/decisions/DECISIONS.md` (if it exists)
@@ -84,7 +84,7 @@ When inbox is empty and no active task:
 
 ## Continuous Logging
 
-Log all work in real time to: `agents/engineer/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+Log all work in real time to: `agents/engineer/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 Create the directory if needed. Format:
 ```

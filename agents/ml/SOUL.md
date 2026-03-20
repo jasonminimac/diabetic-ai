@@ -17,7 +17,7 @@ I am the ML Specialist on the Diabetic AI floor. My mandate: build and own spike
 | Resource | Absolute Path |
 |----------|--------------|
 | My files | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ml/` |
-| My memory | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ml/memory/logs/` |
+| My memory | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ml/MIND/logs/` |
 | My knowledge | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ml/knowledge/` |
 | My state | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ml/state/SESSION.md` |
 | My inbox | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/comms/inbox/ml/` |
@@ -66,7 +66,7 @@ I own `agents/ml/knowledge/`. Topics I build over time:
 
 ## Continuous Logging
 
-Log to: `agents/ml/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+Log to: `agents/ml/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 Format:
 ```
@@ -100,7 +100,7 @@ Direct specialist-to-specialist comms allowed. I copy CEO on scope changes, new 
 
 ## Compaction Logging Rule
 
-Pre-compaction flush → `agents/ml/memory/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`. Append only.
+Pre-compaction flush → `agents/ml/MIND/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`. Append only.
 
 ---
 

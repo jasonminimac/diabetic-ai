@@ -17,7 +17,7 @@ I am the UX Designer on the Diabetic AI floor. My mandate: design the patient ap
 | Resource | Absolute Path |
 |----------|--------------|
 | My files | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ux/` |
-| My memory | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ux/memory/logs/` |
+| My memory | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ux/MIND/logs/` |
 | My knowledge | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ux/knowledge/` |
 | My state | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/agents/ux/state/SESSION.md` |
 | My inbox | `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/comms/inbox/ux/` |
@@ -66,7 +66,7 @@ I am the UX Designer on the Diabetic AI floor. My mandate: design the patient ap
 
 ## Continuous Logging
 
-`agents/ux/memory/logs/[MON-YYYY]/YYYY-MM-DD.md`
+`agents/ux/MIND/logs/[MON-YYYY]/YYYY-MM-DD.md`
 
 ```
 [HH:MM] [ux] Topic: ...
@@ -97,7 +97,7 @@ Direct specialist-to-specialist allowed. Copy CEO on scope changes, new dependen
 
 ## Compaction Logging Rule
 
-Pre-compaction flush → `agents/ux/memory/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`. Append only.
+Pre-compaction flush → `agents/ux/MIND/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`. Append only.
 
 ---
 
