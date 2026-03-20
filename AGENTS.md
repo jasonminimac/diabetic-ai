@@ -9,11 +9,11 @@ Root: `/Users/Shared/.openclaw-shared/company/floors/diabetic-ai/`
 Read in order:
 1. `SOUL.md` — who you are
 2. `FLOOR.md` — the mission and team structure
-3. `memory/YYYY-MM-DD.md` (today + yesterday) if they exist
+3. `agents/[your-role]/MIND/logs/[CURRENT-MONTH]/YYYY-MM-DD.md` (today + yesterday) if they exist
 
 ## Memory
 
-- Daily notes: `memory/YYYY-MM-DD.md`
+- Daily notes: `agents/[your-role]/MIND/logs/[CURRENT-MONTH]/YYYY-MM-DD.md`
 - Long-term: `MEMORY.md` (main sessions only)
 
 Write things down. Mental notes don't survive restarts.
